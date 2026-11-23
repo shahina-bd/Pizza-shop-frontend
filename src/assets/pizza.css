@@ -95,6 +95,110 @@ a:hover {
   color: var(--pizza-gold);
 }
 
+.pizza-lang-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pizza-lang-btn {
+  background: transparent;
+  border: none;
+  color: var(--pizza-white);
+  font-family: var(--pizza-font);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.35rem;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.pizza-lang-btn:hover {
+  color: var(--pizza-gold);
+}
+
+.pizza-lang-arrow {
+  font-size: 0.72rem;
+  transition: transform 0.25s ease;
+}
+
+.pizza-lang-arrow.open {
+  transform: rotate(180deg);
+}
+
+.pizza-lang-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  min-width: 155px;
+  background: #121212;
+  border: 1px solid rgba(250, 197, 100, 0.3);
+  border-radius: 8px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem 0;
+  z-index: 1050;
+}
+
+.pizza-lang-option {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--pizza-white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.48rem 0.9rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.pizza-lang-option .lang-code {
+  font-weight: 800;
+  color: var(--pizza-gold);
+  font-size: 0.8rem;
+  letter-spacing: 0.5px;
+}
+
+.pizza-lang-option .lang-label {
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.pizza-lang-option:hover,
+.pizza-lang-option.active {
+  background: rgba(250, 197, 100, 0.14);
+}
+
+.pizza-lang-option.active .lang-label {
+  color: var(--pizza-gold);
+  font-weight: 600;
+}
+
+.goog-te-banner-frame,
+.skiptranslate > iframe,
+#goog-gt-tt,
+.goog-te-balloon-frame {
+  display: none !important;
+}
+
+body {
+  top: 0px !important;
+}
+
+.goog-text-highlight {
+  background: none !important;
+  box-shadow: none !important;
+}
+
 .pizza-nav-actions .btn-pizza-cart {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.3);
@@ -238,8 +342,55 @@ a:hover {
   max-width: 100%;
   width: 480px;
   height: auto;
+  border-radius: 16px;
   filter: drop-shadow(0 25px 45px rgba(0, 0, 0, 0.6));
   animation: pizzaFloat 4s ease-in-out infinite;
+}
+
+.pizza-hero-video-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid rgba(250, 197, 100, 0.35);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.65);
+  background: #0d0d0d;
+  animation: pizzaFloat 5s ease-in-out infinite;
+}
+
+.pizza-hero-video,
+.pizza-hero-video-frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+.pizza-video-mute-btn {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(250, 197, 100, 0.6);
+  background: rgba(0, 0, 0, 0.65);
+  color: var(--pizza-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: all 0.25s ease;
+  z-index: 5;
+}
+
+.pizza-video-mute-btn:hover {
+  background: var(--pizza-gold);
+  color: var(--pizza-black);
+  transform: scale(1.08);
 }
 
 @keyframes pizzaFloat {

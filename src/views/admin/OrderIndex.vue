@@ -272,7 +272,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { Modal } from 'bootstrap'
 import api from '@/utils/axios'
 import AdminMaster from '@/components/admin/AdminMaster.vue'
@@ -450,7 +450,16 @@ const deleteOrder = async (orderId) => {
   }
 }
 
+const handleNewOrder = () => {
+  fetchOrders(1)
+}
+
 onMounted(() => {
   fetchOrders()
+  window.addEventListener('new-order-received', handleNewOrder)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('new-order-received', handleNewOrder)
 })
 </script>

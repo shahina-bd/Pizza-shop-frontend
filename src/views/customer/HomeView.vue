@@ -1,30 +1,64 @@
 <template>
     <CustomerMaster>
-        <section class="pizza-hero">
+        <section class="pizza-hero" :style="heroSectionStyle">
             <div class="container">
                 <div class="row align-items-center">
                     <div class="col-lg-6 pizza-hero-content">
-                        <p class="pizza-hero-accent">Delicious</p>
-                        <h1 class="pizza-hero-title">Italian Cuisine</h1>
+                        <p class="pizza-hero-accent">{{ heroBanner.subtitle }}</p>
+                        <h1 class="pizza-hero-title">{{ heroBanner.title }}</h1>
                         <p class="pizza-hero-desc">
-                            A small river named Duden flows by their place and supplies it with
-                            the necessary regelialia. It is a paradise.
+                            {{ heroBanner.description }}
                         </p>
                         <div class="pizza-hero-buttons">
-                            <router-link to="/cart" class="btn btn-pizza-primary">
-                                Order Now
+                            <router-link
+                                v-if="heroBanner.primary_button_text"
+                                :to="heroBanner.primary_button_link || '/cart'"
+                                class="btn btn-pizza-primary"
+                            >
+                                {{ heroBanner.primary_button_text }}
                             </router-link>
-                            <router-link to="/menu" class="btn btn-pizza-outline">
-                                View Menu
+                            <router-link
+                                v-if="heroBanner.secondary_button_text"
+                                :to="heroBanner.secondary_button_link || '/menu'"
+                                class="btn btn-pizza-outline"
+                            >
+                                {{ heroBanner.secondary_button_text }}
                             </router-link>
                         </div>
                     </div>
 
                     <div class="col-lg-6 pizza-hero-image">
-                        <img
-                            src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600&auto=format&fit=crop"
-                            alt="Fresh Margherita Pizza"
-                        />
+                        <div v-if="heroBanner.video_url" class="pizza-hero-video-wrapper">
+                            <iframe
+                                v-if="youtubeEmbedUrl"
+                                :src="youtubeEmbedUrl"
+                                class="pizza-hero-video-frame"
+                                title="Pizza Promotional Video"
+                                frameborder="0"
+                                allow="autoplay; encrypted-media; picture-in-picture"
+                                allowfullscreen
+                            ></iframe>
+                            <template v-else>
+                                <video
+                                    ref="heroVideoRef"
+                                    :key="heroBanner.video_url"
+                                    :src="heroBanner.video_url"
+                                    class="pizza-hero-video"
+                                    autoplay
+                                    :muted="isVideoMuted"
+                                    loop
+                                    playsinline
+                                ></video>
+                                <button
+                                    type="button"
+                                    class="pizza-video-mute-btn"
+                                    @click="toggleVideoMute"
+                                    :title="isVideoMuted ? 'Unmute video' : 'Mute video'"
+                                >
+                                    <i :class="isVideoMuted ? 'fas fa-volume-mute' : 'fas fa-volume-up'"></i>
+                                </button>
+                            </template>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -216,7 +250,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '@/utils/axios'
 import CustomerMaster from '@/components/customer/CustomerMaster.vue'
@@ -232,6 +266,81 @@ const lastPage = ref(1)
 const isContactSubmitting = ref(false)
 const contactSuccess = ref(false)
 const contactError = ref('')
+const heroVideoRef = ref(null)
+const isVideoMuted = ref(true)
+
+const getInitialHeroBanner = () => {
+    const defaults = {
+        subtitle: 'Delicious',
+        title: 'Italian Cuisine',
+        description:
+            'A small river named Duden flows by their place and supplies it with the necessary regelialia. It is a paradise.',
+        primary_button_text: 'Order Now',
+        primary_button_link: '/cart',
+        secondary_button_text: 'View Menu',
+        secondary_button_link: '/menu',
+        media_type: 'video',
+        video_url: '',
+        image_url: '',
+        banner_bg_url: '',
+    }
+    try {
+        const cached = localStorage.getItem('pizza_hero_banner_cache')
+        if (cached) {
+            return { ...defaults, ...JSON.parse(cached) }
+        }
+    } catch {
+        // ignore cache error
+    }
+    return defaults
+}
+
+const heroBanner = ref(getInitialHeroBanner())
+
+const heroSectionStyle = computed(() => {
+    if (!heroBanner.value.banner_bg_url) {
+        return {}
+    }
+    return {
+        backgroundImage: `linear-gradient(90deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.58) 50%, rgba(0, 0, 0, 0.48) 100%), url("${heroBanner.value.banner_bg_url}")`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+    }
+})
+
+const youtubeEmbedUrl = computed(() => {
+    const url = (heroBanner.value.video_url || '').trim()
+    if (!url) return ''
+    const match = url.match(
+        /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/
+    )
+    if (match && match[1]) {
+        return `https://www.youtube.com/embed/${match[1]}?autoplay=1&mute=1&loop=1&playlist=${match[1]}&controls=1&rel=0`
+    }
+    return ''
+})
+
+const toggleVideoMute = () => {
+    isVideoMuted.value = !isVideoMuted.value
+    if (heroVideoRef.value) {
+        heroVideoRef.value.muted = isVideoMuted.value
+    }
+}
+
+const loadHeroBanner = async () => {
+    try {
+        const response = await api.get('hero-banner')
+        if (response.data?.data) {
+            heroBanner.value = {
+                ...heroBanner.value,
+                ...response.data.data,
+            }
+            localStorage.setItem('pizza_hero_banner_cache', JSON.stringify(heroBanner.value))
+        }
+    } catch (error) {
+        console.error('Hero banner loading error:', error)
+    }
+}
 
 const contactForm = ref({
     first_name: '',
@@ -336,6 +445,7 @@ const handleContactSubmit = async () => {
 }
 
 onMounted(() => {
+    loadHeroBanner()
     prefillContactForm()
     loadProducts()
 

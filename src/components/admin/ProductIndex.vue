@@ -16,23 +16,13 @@
             <div class="card mb-4">
                 <div class="card-body">
                     <div class="row g-3">
-                        <div class="col-md-4">
+                        <div class="col-md-6">
                             <label class="form-label">Search</label>
-                            <input type="text" class="form-control" placeholder="Search product..."
+                            <input type="text" class="form-control" placeholder="Search pizza / product..."
                                 v-model="searchKeyword" @keyup.enter="searchProducts">
                         </div>
 
-                        <div class="col-md-3">
-                            <label class="form-label">Brand</label>
-                            <select class="form-select" v-model="selectedBrand">
-                                <option value="">All Brands</option>
-                                <option v-for="brand in brands" :key="brand.id" :value="brand.id">
-                                    {{ brand.name }}
-                                </option>
-                            </select>
-                        </div>
-
-                        <div class="col-md-3">
+                        <div class="col-md-4">
                             <label class="form-label">Category</label>
                             <select class="form-select" v-model="selectedCategory">
                                 <option value="">All Categories</option>
@@ -67,7 +57,6 @@
                                     <th style="width: 50px;">ID</th>
                                     <th style="width: 80px;">Image</th>
                                     <th>Product Name</th>
-                                    <th>Brand</th>
                                     <th>Category</th>
                                     <th>Price</th>
                                     <th>Extras</th>
@@ -87,7 +76,6 @@
                                     </td>
 
                                     <td>{{ product.name }}</td>
-                                    <td>{{ product.brand?.name ?? 'N/A' }}</td>
                                     <td>{{ product.category?.name ?? 'N/A' }}</td>
                                     <td>৳ {{ product.price ?? product.selling_price ?? 0 }}</td>
 
@@ -173,10 +161,10 @@
                                         <div class="row">
                                             <div class="col-md-6 mb-3">
                                                 <label class="form-label">
-                                                    Product Name <span class="text-danger">*</span>
+                                                    Pizza / Product Name <span class="text-danger">*</span>
                                                 </label>
                                                 <input type="text" class="form-control"
-                                                    placeholder="e.g., iPhone 15 Pro" v-model="form.name">
+                                                    placeholder="e.g., Margherita Supreme" v-model="form.name">
                                             </div>
 
                                             <div class="col-md-6 mb-3">
@@ -186,17 +174,7 @@
                                                 <small class="text-muted">Will be auto generated</small>
                                             </div>
 
-                                            <div class="col-md-4 mb-3">
-                                                <label class="form-label">Brand</label>
-                                                <select class="form-select" v-model="form.brand_id">
-                                                    <option value="">Select Brand</option>
-                                                    <option v-for="brand in brands" :key="brand.id" :value="brand.id">
-                                                        {{ brand.name }}
-                                                    </option>
-                                                </select>
-                                            </div>
-
-                                            <div class="col-md-4 mb-3">
+                                            <div class="col-md-6 mb-3">
                                                 <label class="form-label">
                                                     Category <span class="text-danger">*</span>
                                                 </label>
@@ -208,7 +186,7 @@
                                                 </select>
                                             </div>
 
-                                            <div class="col-md-4 mb-3">
+                                            <div class="col-md-6 mb-3">
                                                 <label class="form-label">Stock</label>
                                                 <input type="number" class="form-control" min="0" v-model="form.stock">
                                             </div>
@@ -352,14 +330,12 @@ import AdminMaster from '@/components/admin/AdminMaster.vue'
 import { getProductImageUrl, handleImageError } from '@/utils/imageHelper'
 
 const products = ref([])
-const brands = ref([])
 const categories = ref([])
 
 const isLoading = ref(false)
 const isSaving = ref(false)
 
 const searchKeyword = ref('')
-const selectedBrand = ref('')
 const selectedCategory = ref('')
 
 const isEditMode = ref(false)
@@ -383,7 +359,6 @@ const cloneDefaultExtras = () => DEFAULT_EXTRAS.map((e) => ({ ...e }))
 
 const form = ref({
     name: '',
-    brand_id: '',
     category_id: '',
     description: '',
     selling_price: '',
@@ -414,7 +389,6 @@ const resetForm = () => {
 
     form.value = {
         name: '',
-        brand_id: '',
         category_id: '',
         description: '',
         selling_price: '',
@@ -436,7 +410,6 @@ const openModal = (product = null) => {
 
         form.value = {
             name: product.name ?? '',
-            brand_id: product.brand_id ?? '',
             category_id: product.category_id ?? '',
             description: product.description ?? '',
             selling_price: product.selling_price ?? product.price ?? '',
@@ -482,10 +455,6 @@ const buildQueryUrl = () => {
 
     if (searchKeyword.value) {
         params.append('search', searchKeyword.value)
-    }
-
-    if (selectedBrand.value) {
-        params.append('brand_id', selectedBrand.value)
     }
 
     if (selectedCategory.value) {
@@ -552,7 +521,6 @@ const saveProduct = async () => {
 
     const payload = {
         name: form.value.name,
-        brand_id: form.value.brand_id || null,
         category_id: form.value.category_id,
         description: form.value.description,
         price: form.value.selling_price,
@@ -616,16 +584,6 @@ const deleteProduct = async (product) => {
     }
 }
 
-const loadBrands = async () => {
-    try {
-        const response = await api.get('v1/brands')
-        brands.value = response.data.data ?? response.data
-    } catch (error) {
-        console.error('Brands loading error:', error)
-        brands.value = []
-    }
-}
-
 const loadCategories = async () => {
     try {
         const response = await api.get('v1/categories')
@@ -638,7 +596,6 @@ const loadCategories = async () => {
 
 onMounted(() => {
     loadProducts()
-    loadBrands()
     loadCategories()
 })
 </script>
