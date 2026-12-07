@@ -4,6 +4,9 @@ import { getProductImageUrl } from '@/utils/imageHelper'
 
 export const useCartStore = defineStore('cart', () => {
   const items = ref(JSON.parse(localStorage.getItem('cart_items')) || [])
+  const fulfillmentType = ref(localStorage.getItem('cart_fulfillment_type') || 'pickup')
+  const fulfillmentDate = ref(localStorage.getItem('cart_fulfillment_date') || '')
+  const fulfillmentTime = ref(localStorage.getItem('cart_fulfillment_time') || '')
 
   const totalItems = computed(() => {
     return items.value.reduce((total, item) => total + item.quantity, 0)
@@ -14,6 +17,15 @@ export const useCartStore = defineStore('cart', () => {
       return total + Number(item.price) * item.quantity
     }, 0)
   })
+
+  const setFulfillment = (type = 'pickup', date = '', time = '') => {
+    fulfillmentType.value = type
+    fulfillmentDate.value = date
+    fulfillmentTime.value = time
+    localStorage.setItem('cart_fulfillment_type', type)
+    localStorage.setItem('cart_fulfillment_date', date)
+    localStorage.setItem('cart_fulfillment_time', time)
+  }
 
   const saveCart = () => {
     localStorage.setItem('cart_items', JSON.stringify(items.value))
@@ -112,6 +124,10 @@ export const useCartStore = defineStore('cart', () => {
     items,
     totalItems,
     totalAmount,
+    fulfillmentType,
+    fulfillmentDate,
+    fulfillmentTime,
+    setFulfillment,
     addToCart,
     increaseQuantity,
     decreaseQuantity,

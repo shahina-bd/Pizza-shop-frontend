@@ -4,6 +4,7 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 import { useAuthStore } from '@/stores/auth'
+import { useSettingsStore } from '@/stores/settings'
 
 // bootstrap files
 
@@ -19,5 +20,8 @@ app.use(router)
 
 const authStore = useAuthStore(pinia)
 authStore.loadUser()
+
+const settingsStore = useSettingsStore(pinia)
+settingsStore.fetchSettings()
 
 app.mount('#app')

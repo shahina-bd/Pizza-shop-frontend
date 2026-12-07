@@ -74,7 +74,7 @@
                                                 </span>
                                             </td>
                                             <td>{{ product.sales_count }}</td>
-                                            <td>৳{{ product.revenue.toLocaleString() }}</td>
+                                            <td>{{ settingsStore.currencySymbol }}{{ product.revenue.toLocaleString() }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -95,7 +95,9 @@ import { ref, onMounted } from 'vue'
 import AdminMaster from '@/components/admin/AdminMaster.vue'
 import ReportFilter from '@/components/admin/ReportFilter.vue'
 import api from '@/utils/axios'
+import { useSettingsStore } from '@/stores/settings'
 
+const settingsStore = useSettingsStore()
 const isLoading = ref(false)
 const totalProducts = ref(0)
 const lowStockCount = ref(0)

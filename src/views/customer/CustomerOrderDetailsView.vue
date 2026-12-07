@@ -97,17 +97,17 @@
                                                 {{ item.pizza?.name ?? 'Pizza (no longer available)' }}
                                             </span>
                                             <span class="od-muted">
-                                                ৳ {{ formatMoney(item.price) }} × {{ item.quantity }}
+                                                {{ settingsStore.currencySymbol }} {{ formatMoney(item.price) }} × {{ item.quantity }}
                                             </span>
                                             <div v-if="item.extras && item.extras.length" class="od-extras">
                                                 <span v-for="extra in item.extras" :key="extra.name" class="od-extra-chip">
                                                     + {{ extra.name }}
-                                                    <small>৳{{ formatMoney(extra.price) }}</small>
+                                                    <small>{{ settingsStore.currencySymbol }}{{ formatMoney(extra.price) }}</small>
                                                 </span>
                                             </div>
                                         </div>
                                         <span class="od-item-total">
-                                            ৳ {{ formatMoney(Number(item.price) * Number(item.quantity)) }}
+                                            {{ settingsStore.currencySymbol }} {{ formatMoney(Number(item.price) * Number(item.quantity)) }}
                                         </span>
                                     </li>
                                 </ul>
@@ -115,11 +115,11 @@
                                 <div class="od-totals">
                                     <div class="od-total-row">
                                         <span>Subtotal</span>
-                                        <span>৳ {{ formatMoney(itemsSubtotal) }}</span>
+                                        <span>{{ settingsStore.currencySymbol }} {{ formatMoney(itemsSubtotal) }}</span>
                                     </div>
                                     <div class="od-total-row od-grand">
                                         <span>Total</span>
-                                        <span>৳ {{ formatMoney(order.total) }}</span>
+                                        <span>{{ settingsStore.currencySymbol }} {{ formatMoney(order.total) }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -141,7 +141,7 @@
                                     </div>
                                     <div class="od-info-row">
                                         <span class="od-info-label">Amount</span>
-                                        <span class="od-info-value fw-bold">৳ {{ formatMoney(order.total) }}</span>
+                                        <span class="od-info-value fw-bold">{{ settingsStore.currencySymbol }} {{ formatMoney(order.total) }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -195,8 +195,10 @@ import { useRoute } from 'vue-router'
 import api from '@/utils/axios'
 import CustomerMaster from '@/components/customer/CustomerMaster.vue'
 import { getProductImageUrl, handleImageError } from '@/utils/imageHelper'
+import { useSettingsStore } from '@/stores/settings'
 
 const route = useRoute()
+const settingsStore = useSettingsStore()
 
 const order = ref(null)
 const isLoading = ref(false)

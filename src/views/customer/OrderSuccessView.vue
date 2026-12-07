@@ -53,7 +53,7 @@
 
                                 <div class="row pt-2">
                                     <div class="col-6 text-muted fw-bold">Total Amount:</div>
-                                    <div class="col-6 text-end fw-bold text-accent fs-5">৳ {{ order.total }}</div>
+                                    <div class="col-6 text-end fw-bold text-accent fs-5">{{ settingsStore.currencySymbol }} {{ order.total }}</div>
                                 </div>
                             </div>
 
@@ -78,8 +78,10 @@ import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '@/utils/axios'
 import CustomerMaster from '@/components/customer/CustomerMaster.vue'
+import { useSettingsStore } from '@/stores/settings'
 
 const route = useRoute()
+const settingsStore = useSettingsStore()
 const order = ref(null)
 const isLoading = ref(false)
 

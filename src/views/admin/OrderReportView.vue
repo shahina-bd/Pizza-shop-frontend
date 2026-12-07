@@ -77,7 +77,7 @@
                                         <tr v-for="order in orderData" :key="order.id">
                                             <td>#{{ order.id }}</td>
                                             <td>{{ order.user?.name || 'Guest' }}</td>
-                                            <td>৳{{ order.total.toLocaleString() }}</td>
+                                            <td>{{ settingsStore.currencySymbol }}{{ order.total.toLocaleString() }}</td>
                                             <td>
                                                 <span :class="getStatusClass(order.status)">
                                                     {{ order.status }}
@@ -109,7 +109,9 @@ import { ref, onMounted } from 'vue'
 import AdminMaster from '@/components/admin/AdminMaster.vue'
 import ReportFilter from '@/components/admin/ReportFilter.vue'
 import api from '@/utils/axios'
+import { useSettingsStore } from '@/stores/settings'
 
+const settingsStore = useSettingsStore()
 const isLoading = ref(false)
 const totalOrders = ref(0)
 const completedOrders = ref(0)

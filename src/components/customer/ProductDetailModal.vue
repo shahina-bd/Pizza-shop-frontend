@@ -69,7 +69,7 @@
 
                   <div class="pizza-modal-price-row">
                     <div class="pizza-modal-price">
-                      ৳{{ formattedPrice }}
+                      {{ settingsStore.currencySymbol }}{{ formattedPrice }}
                     </div>
                     <div class="pizza-modal-stock">
                       <span v-if="isOutOfStock" class="stock-badge out-of-stock">
@@ -82,8 +82,8 @@
                   </div>
                 </div>
 
-                <!-- Description & Extras -->
-                <div class="pizza-modal-body">
+                <!-- Standard View: Description & Extras -->
+                <div class="pizza-modal-body" v-if="!isSchedulingOpen">
                   <h6 class="section-subtitle">
                     <i class="fas fa-info-circle me-1 text-gold"></i> Description
                   </h6>
@@ -116,7 +116,7 @@
                       </div>
                       <div v-if="selectedExtras.length > 0" class="pizza-extras-summary">
                         <span class="extras-selected-badge">
-                          {{ selectedExtras.length }} selected (+৳{{ extrasUnitTotal.toFixed(2) }})
+                          {{ selectedExtras.length }} selected (+{{ settingsStore.currencySymbol }}{{ extrasUnitTotal.toFixed(2) }})
                         </span>
                         <button
                           type="button"
@@ -145,7 +145,7 @@
 
                         <div class="pizza-extra-right">
                           <span class="pizza-extra-price">
-                            + ৳{{ formatExtraPrice(extra.price) }}
+                            + {{ settingsStore.currencySymbol }}{{ formatExtraPrice(extra.price) }}
                           </span>
                           <button
                             type="button"
@@ -158,6 +158,124 @@
                           </button>
                         </div>
                       </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Scheduling View: Choose Pick-Up, Date & Time -->
+                <div class="pizza-modal-body pizza-schedule-body animate-fade-in" v-else>
+                  <div class="schedule-header-nav mb-3">
+                    <button type="button" class="schedule-back-btn" @click="isSchedulingOpen = false">
+                      <i class="fas fa-arrow-left me-1"></i> Back to Extras
+                    </button>
+                    <span class="schedule-step-tag">Step 2: Schedule</span>
+                  </div>
+
+                  <h6 class="section-subtitle mb-2">
+                    <i class="fas fa-calendar-check me-1 text-gold"></i> Choose Fulfillment &amp; Time
+                  </h6>
+
+                  <!-- 1. Order Type Selection: Pick-Up vs Delivery -->
+                  <div class="schedule-group mb-3">
+                    <label class="schedule-field-label">Order Type:</label>
+                    <div class="fulfillment-pill-grid">
+                      <button 
+                        type="button" 
+                        class="fulfillment-pill-btn" 
+                        :class="{ active: fulfillmentType === 'pickup' }"
+                        @click="fulfillmentType = 'pickup'"
+                      >
+                        <i class="fas fa-store me-2"></i>
+                        <span>Store Pick-Up</span>
+                      </button>
+
+                      <button 
+                        type="button" 
+                        class="fulfillment-pill-btn" 
+                        :class="{ active: fulfillmentType === 'delivery' }"
+                        @click="fulfillmentType = 'delivery'"
+                      >
+                        <i class="fas fa-motorcycle me-2"></i>
+                        <span>Home Delivery</span>
+                      </button>
+                    </div>
+
+                    <!-- Store Pick-Up Location Info Box -->
+                    <div v-if="fulfillmentType === 'pickup'" class="pickup-store-info-box mt-2">
+                      <div class="d-flex align-items-start gap-2">
+                        <i class="fas fa-map-marker-alt text-gold mt-1"></i>
+                        <div>
+                          <strong class="text-white small">Pick-Up Location:</strong>
+                          <p class="mb-0 text-muted-xs">House 12, Road 5, Dhanmondi, Dhaka 1205</p>
+                          <small class="text-gold">Ready for pickup at counter (10:00 AM - 11:00 PM)</small>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 2. Choose Date -->
+                  <div class="schedule-group mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <label class="schedule-field-label mb-0">Choose Date:</label>
+                      <span class="selected-date-preview">{{ formattedDatePreview }}</span>
+                    </div>
+
+                    <div class="date-options-row">
+                      <button 
+                        type="button" 
+                        class="date-option-btn" 
+                        :class="{ active: selectedDateOption === 'today' }"
+                        @click="selectedDateOption = 'today'"
+                      >
+                        Today
+                      </button>
+                      <button 
+                        type="button" 
+                        class="date-option-btn" 
+                        :class="{ active: selectedDateOption === 'tomorrow' }"
+                        @click="selectedDateOption = 'tomorrow'"
+                      >
+                        Tomorrow
+                      </button>
+                      <button 
+                        type="button" 
+                        class="date-option-btn" 
+                        :class="{ active: selectedDateOption === 'custom' }"
+                        @click="selectedDateOption = 'custom'"
+                      >
+                        Pick Date
+                      </button>
+                    </div>
+
+                    <div v-if="selectedDateOption === 'custom'" class="mt-2">
+                      <input 
+                        type="date" 
+                        v-model="customDate" 
+                        :min="todayDateString" 
+                        class="schedule-date-input" 
+                      />
+                    </div>
+                  </div>
+
+                  <!-- 3. Choose Time -->
+                  <div class="schedule-group mb-2">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <label class="schedule-field-label mb-0">Choose Time:</label>
+                      <span class="selected-time-pill">{{ selectedTime }}</span>
+                    </div>
+
+                    <div class="time-slots-container">
+                      <button 
+                        v-for="slot in timeSlots" 
+                        :key="slot" 
+                        type="button" 
+                        class="time-chip" 
+                        :class="{ active: selectedTime === slot }"
+                        @click="selectedTime = slot"
+                      >
+                        <i v-if="slot === 'ASAP (20-30 mins)'" class="fas fa-bolt text-gold me-1"></i>
+                        {{ slot }}
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -192,16 +310,16 @@
                     <div class="total-preview-wrap">
                       <div class="total-preview">
                         <span class="total-label">Subtotal:</span>
-                        <span class="total-amount">৳{{ subtotal }}</span>
+                        <span class="total-amount">{{ settingsStore.currencySymbol }}{{ subtotal }}</span>
                       </div>
                       <small v-if="extrasUnitTotal > 0" class="extras-subtotal-note">
-                        Includes +৳{{ (extrasUnitTotal * quantity).toFixed(2) }} extras
+                        Includes +{{ settingsStore.currencySymbol }}{{ (extrasUnitTotal * quantity).toFixed(2) }} extras
                       </small>
                     </div>
                   </div>
 
-                  <!-- Action Buttons -->
-                  <div class="pizza-modal-actions">
+                  <!-- Action Buttons: Standard vs Scheduling Step -->
+                  <div class="pizza-modal-actions" v-if="!isSchedulingOpen">
                     <button 
                       class="btn btn-modal-cart" 
                       :class="{ 'btn-added': isAdded }"
@@ -220,6 +338,23 @@
                       <i class="fas fa-bolt me-2"></i> Order Now
                     </button>
                   </div>
+
+                  <div class="pizza-modal-actions" v-else>
+                    <button 
+                      class="btn btn-modal-order" 
+                      @click="confirmAndProceedToCheckout"
+                    >
+                      <i class="fas fa-shopping-cart me-2"></i> Confirm &amp; Checkout
+                    </button>
+
+                    <button 
+                      class="btn btn-modal-whatsapp" 
+                      @click="confirmAndSendWhatsApp"
+                      title="Send this scheduled order directly to WhatsApp"
+                    >
+                      <i class="fa-brands fa-whatsapp me-2"></i> WhatsApp Order
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -235,7 +370,9 @@ import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '@/utils/axios'
 import { useCartStore } from '@/stores/cart'
+import { useSettingsStore } from '@/stores/settings'
 import { getProductImageUrl, handleImageError } from '@/utils/imageHelper'
+import { useStoreWhatsApp } from '@/utils/whatsapp'
 
 const DEFAULT_EXTRAS = [
   { name: 'Bufala', price: 4.00 },
@@ -259,17 +396,67 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  initialSchedule: {
+    type: Boolean,
+    default: false,
+  },
 })
 
 const emit = defineEmits(['close', 'added'])
 
 const router = useRouter()
 const cartStore = useCartStore()
+const settingsStore = useSettingsStore()
 
 const quantity = ref(1)
 const isAdded = ref(false)
 const selectedExtras = ref([])
 const freshExtras = ref(null)
+
+// Scheduling & Fulfillment state
+const isSchedulingOpen = ref(false)
+const fulfillmentType = ref('pickup')
+const selectedDateOption = ref('today')
+const customDate = ref('')
+const selectedTime = ref('ASAP (20-30 mins)')
+const { storeWhatsApp, loadStoreWhatsApp, buildWhatsAppUrl } = useStoreWhatsApp()
+
+const timeSlots = [
+  'ASAP (20-30 mins)',
+  '12:30 PM',
+  '01:00 PM',
+  '01:30 PM',
+  '02:00 PM',
+  '06:00 PM',
+  '06:30 PM',
+  '07:00 PM',
+  '07:30 PM',
+  '08:00 PM',
+  '08:30 PM',
+  '09:00 PM',
+]
+
+const todayDateString = computed(() => {
+  const d = new Date()
+  return d.toISOString().split('T')[0]
+})
+
+const getFormattedDate = () => {
+  const d = new Date()
+  if (selectedDateOption.value === 'tomorrow') {
+    d.setDate(d.getDate() + 1)
+    return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+  } else if (selectedDateOption.value === 'custom' && customDate.value) {
+    const parts = customDate.value.split('-')
+    if (parts.length === 3) {
+      const cd = new Date(parts[0], parts[1] - 1, parts[2])
+      return cd.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+    }
+  }
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + ' (Today)'
+}
+
+const formattedDatePreview = computed(() => getFormattedDate())
 
 const fetchLatestProductExtras = async (productId) => {
   if (!productId) return
@@ -286,13 +473,18 @@ const fetchLatestProductExtras = async (productId) => {
 
 // Reset quantity and selected extras when modal opens or product changes
 watch(
-  [() => props.isOpen, () => props.product?.id],
-  ([newOpen, productId]) => {
+  [() => props.isOpen, () => props.product?.id, () => props.initialSchedule],
+  ([newOpen, productId, initSchedule]) => {
     if (newOpen) {
       quantity.value = 1
       selectedExtras.value = []
       freshExtras.value = null
       isAdded.value = false
+      isSchedulingOpen.value = !!initSchedule
+      fulfillmentType.value = cartStore.fulfillmentType || 'pickup'
+      selectedDateOption.value = 'today'
+      selectedTime.value = cartStore.fulfillmentTime || 'ASAP (20-30 mins)'
+      customDate.value = ''
       document.body.style.overflow = 'hidden'
       fetchLatestProductExtras(productId)
     } else {
@@ -421,10 +613,52 @@ const addToCart = () => {
 
 const orderNow = () => {
   if (!props.product || isOutOfStock.value) return
+  // Reveal the Choose Pick Up & Date / Time Step
+  isSchedulingOpen.value = true
+}
+
+const confirmAndProceedToCheckout = () => {
+  if (!props.product || isOutOfStock.value) return
 
   cartStore.addToCart(props.product, quantity.value, selectedExtras.value)
+  cartStore.setFulfillment(
+    fulfillmentType.value,
+    getFormattedDate(),
+    selectedTime.value
+  )
   closeModal()
   router.push({ name: 'cart' })
+}
+
+const confirmAndSendWhatsApp = () => {
+  if (!props.product || isOutOfStock.value) return
+
+  const extrasList = selectedExtras.value.length > 0
+    ? selectedExtras.value.map(e => `• ${e.name} (+${settingsStore.currencySymbol}${Number(e.price).toFixed(2)})`).join('\n')
+    : 'None'
+
+  const formattedDate = getFormattedDate()
+  const orderTypeLabel = fulfillmentType.value === 'pickup' ? '🏬 Store Pick-Up' : '🛵 Home Delivery'
+  const locationText = fulfillmentType.value === 'pickup'
+    ? 'House 12, Road 5, Dhanmondi, Dhaka 1205'
+    : 'Customer Delivery Address'
+
+  const message = 
+`🍕 *NEW PIZZA ORDER*
+━━━━━━━━━━━━━━━━━━━━
+📦 *Item:* ${props.product.name}
+🔢 *Quantity:* ${quantity.value}
+${selectedExtras.value.length > 0 ? `➕ *Extras:*\n${extrasList}\n` : ''}💰 *Total Amount:* ${settingsStore.currencySymbol} ${subtotal.value}
+━━━━━━━━━━━━━━━━━━━━
+📋 *Order Type:* ${orderTypeLabel}
+📅 *Date:* ${formattedDate}
+⏰ *Time:* ${selectedTime.value}
+📍 *Location:* ${locationText}
+━━━━━━━━━━━━━━━━━━━━
+Hello! I would like to place this order. Please confirm availability and preparation!`;
+
+  const whatsappUrl = buildWhatsAppUrl(storeWhatsApp.value, message)
+  window.open(whatsappUrl, '_blank')
 }
 
 // Keyboard ESC to close modal
@@ -436,6 +670,7 @@ const handleKeyDown = (e) => {
 
 onMounted(() => {
   window.addEventListener('keydown', handleKeyDown)
+  loadStoreWhatsApp()
 })
 
 onBeforeUnmount(() => {
@@ -1019,6 +1254,220 @@ onBeforeUnmount(() => {
   border-color: var(--pizza-gold-hover);
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(250, 197, 100, 0.45);
+}
+
+/* Scheduling Step Styles */
+.pizza-schedule-body {
+  animation: fadeIn 0.25s ease-in-out;
+}
+
+.schedule-header-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed rgba(250, 197, 100, 0.2);
+}
+
+.schedule-back-btn {
+  background: transparent;
+  border: none;
+  color: var(--pizza-gold);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.2s;
+}
+
+.schedule-back-btn:hover {
+  color: #fff;
+  transform: translateX(-3px);
+}
+
+.schedule-step-tag {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--pizza-muted);
+  letter-spacing: 0.5px;
+}
+
+.schedule-field-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--pizza-white);
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.fulfillment-pill-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.fulfillment-pill-btn {
+  background: #1e1e1e;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--pizza-white);
+  padding: 0.6rem 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-radius: 4px;
+}
+
+.fulfillment-pill-btn:hover {
+  border-color: rgba(250, 197, 100, 0.5);
+  background: #252525;
+}
+
+.fulfillment-pill-btn.active {
+  background: rgba(250, 197, 100, 0.15);
+  border-color: var(--pizza-gold);
+  color: var(--pizza-gold);
+  box-shadow: 0 0 10px rgba(250, 197, 100, 0.2);
+}
+
+.pickup-store-info-box {
+  background: rgba(250, 197, 100, 0.08);
+  border: 1px dashed rgba(250, 197, 100, 0.35);
+  padding: 0.6rem 0.8rem;
+  border-radius: 4px;
+}
+
+.text-muted-xs {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.date-options-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.4rem;
+}
+
+.date-option-btn {
+  background: #1e1e1e;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--pizza-white);
+  font-size: 0.78rem;
+  padding: 0.45rem 0.5rem;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.date-option-btn:hover {
+  border-color: rgba(250, 197, 100, 0.5);
+}
+
+.date-option-btn.active {
+  background: var(--pizza-gold);
+  color: var(--pizza-black) !important;
+  font-weight: 700;
+  border-color: var(--pizza-gold);
+}
+
+.schedule-date-input {
+  width: 100%;
+  background: #111;
+  border: 1px solid rgba(250, 197, 100, 0.4);
+  color: #fff;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.82rem;
+  border-radius: 4px;
+  outline: none;
+}
+
+.schedule-date-input:focus {
+  border-color: var(--pizza-gold);
+  box-shadow: 0 0 8px rgba(250, 197, 100, 0.3);
+}
+
+.selected-date-preview,
+.selected-time-pill {
+  font-size: 0.72rem;
+  color: var(--pizza-gold);
+  font-weight: 600;
+}
+
+.time-slots-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+  max-height: 120px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.time-slots-container::-webkit-scrollbar {
+  width: 4px;
+}
+.time-slots-container::-webkit-scrollbar-thumb {
+  background: rgba(250, 197, 100, 0.4);
+  border-radius: 2px;
+}
+
+.time-chip {
+  background: #1e1e1e;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.74rem;
+  padding: 0.4rem 0.3rem;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.time-chip:hover {
+  border-color: rgba(250, 197, 100, 0.5);
+  color: #fff;
+}
+
+.time-chip.active {
+  background: rgba(250, 197, 100, 0.2);
+  border-color: var(--pizza-gold);
+  color: var(--pizza-gold);
+  font-weight: 700;
+}
+
+.btn-modal-whatsapp {
+  flex: 1;
+  background: #25d366;
+  color: #ffffff !important;
+  border: 2px solid #25d366;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.7rem 1rem;
+  border-radius: 0;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+}
+
+.btn-modal-whatsapp:hover:not(:disabled) {
+  background: #1eb954;
+  border-color: #1eb954;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.45);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .btn-modal-cart:disabled,

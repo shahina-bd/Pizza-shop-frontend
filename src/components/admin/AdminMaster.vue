@@ -68,7 +68,7 @@
                                     </div>
                                     <div class="small text-dark fw-semibold">{{ order.customer_name }}</div>
                                     <div class="small text-muted d-flex justify-content-between mt-1">
-                                        <span>Total: ৳{{ order.total }}</span>
+                                        <span>Total: {{ settingsStore.currencySymbol }}{{ order.total }}</span>
                                         <span>Just now</span>
                                     </div>
                                 </a>
@@ -117,7 +117,7 @@
                 <div class="toast-body p-3">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <h5 class="mb-0 text-dark fw-bold">Order #{{ activeToast.latest_order_id }}</h5>
-                        <span class="badge bg-success fs-6">৳{{ activeToast.total }}</span>
+                        <span class="badge bg-success fs-6">{{ settingsStore.currencySymbol }}{{ activeToast.total }}</span>
                     </div>
                     <p class="mb-2 text-muted small">
                         <i class="fas fa-user me-1"></i> Customer: <strong>{{ activeToast.customer_name }}</strong>
@@ -204,10 +204,12 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
+import { useSettingsStore } from '@/stores/settings'
 import { useRouter } from 'vue-router'
 import api from '@/utils/axios'
 
 const authStore = useAuthStore()
+const settingsStore = useSettingsStore()
 const router = useRouter()
 
 // Notification State
@@ -309,7 +311,7 @@ const triggerBrowserNotification = (order) => {
     if ('Notification' in window && Notification.permission === 'granted') {
         try {
             const notif = new Notification(`🍕 New Order #${order.latest_order_id} Received!`, {
-                body: `${order.customer_name} placed an order of ৳${order.total}`,
+                body: `${order.customer_name} placed an order of ${settingsStore.currencySymbol}${order.total}`,
                 icon: '/favicon.ico',
                 tag: `order-${order.latest_order_id}`
             })

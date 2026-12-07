@@ -70,7 +70,7 @@
                                             <td>{{ customer.email }}</td>
                                             <td>{{ customer.mobile }}</td>
                                             <td>{{ customer.order_count }}</td>
-                                            <td>৳{{ customer.total_spent.toLocaleString() }}</td>
+                                            <td>{{ settingsStore.currencySymbol }}{{ customer.total_spent.toLocaleString() }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -91,7 +91,9 @@ import { ref, onMounted } from 'vue'
 import AdminMaster from '@/components/admin/AdminMaster.vue'
 import ReportFilter from '@/components/admin/ReportFilter.vue'
 import api from '@/utils/axios'
+import { useSettingsStore } from '@/stores/settings'
 
+const settingsStore = useSettingsStore()
 const isLoading = ref(false)
 const totalCustomers = ref(0)
 const newCustomers = ref(0)

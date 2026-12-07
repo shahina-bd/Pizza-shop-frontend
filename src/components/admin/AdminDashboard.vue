@@ -55,7 +55,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <h6 class="card-title">Total Revenue</h6>
-                                <h2 class="mb-0">৳{{ stats.total_revenue || 0 }}</h2>
+                                <h2 class="mb-0">{{ settingsStore.currencySymbol }}{{ stats.total_revenue || 0 }}</h2>
                             </div>
                             <i class="fas fa-chart-line fa-2x opacity-50"></i>
                         </div>
@@ -150,7 +150,7 @@
                         <tr v-for="order in recentOrders" :key="order.id">
                             <td>#{{ order.id }}</td>
                             <td>{{ order.user?.name || 'Guest' }}</td>
-                            <td>৳{{ order.total }}</td>
+                            <td>{{ settingsStore.currencySymbol }}{{ order.total }}</td>
                             <td>
                                 <span :class="getStatusClass(order.status)">
                                     {{ getStatusText(order.status) }}
@@ -168,6 +168,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import api from '@/utils/axios'
+import { useSettingsStore } from '@/stores/settings'
+
+const settingsStore = useSettingsStore()
 
 // State Variables
 const stats = ref({

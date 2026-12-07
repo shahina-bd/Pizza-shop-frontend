@@ -46,7 +46,7 @@
                         :key="extra.name"
                         class="pizza-card-extra-pill"
                     >
-                        + {{ extra.name }} (৳{{ Number(extra.price).toFixed(2) }})
+                        + {{ extra.name }} ({{ settingsStore.currencySymbol }}{{ Number(extra.price).toFixed(2) }})
                     </span>
                     <span v-if="remainingExtrasCount > 0" class="pizza-card-extra-more">
                         +{{ remainingExtrasCount }} more
@@ -55,11 +55,18 @@
             </div>
 
             <div class="pizza-menu-meta">
-                <span class="pizza-menu-price">৳{{ product.price ?? product.selling_price }}</span>
+                <span class="pizza-menu-price">{{ settingsStore.currencySymbol }}{{ product.price ?? product.selling_price }}</span>
 
                 <div class="pizza-menu-actions">
-                    <button class="pizza-menu-order-btn" @click="openDetails" title="Customize extras & order">
-                        Order
+                    <button class="pizza-menu-order-btn" @click="openOrderSchedule" title="Choose Pick-Up or Delivery, Date &amp; Time">
+                        Order Now
+                    </button>
+                    <button 
+                        class="pizza-menu-wa-btn" 
+                        @click.stop="quickWhatsAppOrder" 
+                        title="Order directly on WhatsApp"
+                    >
+                        <i class="fa-brands fa-whatsapp"></i>
                     </button>
                     <button 
                         class="pizza-menu-cart-btn" 
@@ -78,15 +85,18 @@
         <ProductDetailModal 
             :product="product" 
             :is-open="isModalOpen" 
+            :initial-schedule="startWithSchedule"
             @close="isModalOpen = false" 
         />
     </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useCartStore } from '@/stores/cart'
+import { useSettingsStore } from '@/stores/settings'
 import { getProductImageUrl, handleImageError } from '@/utils/imageHelper'
+import { useStoreWhatsApp } from '@/utils/whatsapp'
 import ProductDetailModal from '@/components/customer/ProductDetailModal.vue'
 
 const DEFAULT_EXTRAS = [
@@ -114,8 +124,10 @@ const props = defineProps({
 })
 
 const cartStore = useCartStore()
+const settingsStore = useSettingsStore()
 const isAdded = ref(false)
 const isModalOpen = ref(false)
+const startWithSchedule = ref(false)
 
 const productExtras = computed(() => {
     if (Array.isArray(props.product?.extras) && props.product.extras.length > 0) {
@@ -128,6 +140,12 @@ const previewExtras = computed(() => productExtras.value.slice(0, 3))
 const remainingExtrasCount = computed(() => Math.max(0, productExtras.value.length - 3))
 
 const openDetails = () => {
+    startWithSchedule.value = false
+    isModalOpen.value = true
+}
+
+const openOrderSchedule = () => {
+    startWithSchedule.value = true
     isModalOpen.value = true
 }
 
@@ -138,6 +156,30 @@ const addToCart = () => {
         isAdded.value = false
     }, 1500)
 }
+
+// WhatsApp Quick Order Integration
+const { storeWhatsApp, loadStoreWhatsApp, buildWhatsAppUrl } = useStoreWhatsApp()
+
+const quickWhatsAppOrder = () => {
+    const rawPrice = props.product.price ?? props.product.selling_price ?? 0
+    const priceFormatted = Number(rawPrice).toFixed(2)
+
+    const message = 
+`🍕 *NEW PIZZA ORDER*
+━━━━━━━━━━━━━━━━━━━━
+📦 *Item:* ${props.product.name}
+💰 *Price:* ${settingsStore.currencySymbol} ${priceFormatted}
+🔢 *Quantity:* 1
+━━━━━━━━━━━━━━━━━━━━
+Hello! I would like to order this pizza. Please confirm availability and delivery time!`;
+
+    const whatsappUrl = buildWhatsAppUrl(storeWhatsApp.value, message)
+    window.open(whatsappUrl, '_blank')
+}
+
+onMounted(() => {
+    loadStoreWhatsApp()
+})
 </script>
 
 <style scoped>
@@ -287,6 +329,37 @@ const addToCart = () => {
     border-color: var(--pizza-gold-hover);
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(250, 197, 100, 0.35);
+}
+
+.pizza-menu-wa-btn {
+    flex: 0 0 38px;
+    background: #25d366;
+    color: #ffffff !important;
+    border: 1px solid #25d366;
+    font-size: 1.15rem;
+    width: 38px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.pizza-menu-wa-btn:hover {
+    background: #1eb954;
+    border-color: #1eb954;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4);
+}
+
+.pizza-menu-wa-btn i {
+    transition: transform 0.2s ease;
+}
+
+.pizza-menu-wa-btn:hover i {
+    transform: scale(1.15);
 }
 
 .pizza-menu-cart-btn {

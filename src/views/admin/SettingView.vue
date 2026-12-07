@@ -195,7 +195,7 @@
                                         type="email" 
                                         class="form-control" 
                                         v-model="form.contact_email" 
-                                        placeholder="e.g. order@pizzaabd.shop"
+                                        placeholder="e.g. info@pizznapoli.de"
                                     />
                                 </div>
                             </div>
@@ -233,10 +233,10 @@
                         <div class="row g-4">
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">
-                                    Standard Delivery Fee ({{ form.currency_symbol || '৳' }})
+                                    Standard Delivery Fee ({{ form.currency_symbol || '€' }})
                                 </label>
                                 <div class="input-group">
-                                    <span class="input-group-text bg-light fw-bold">{{ form.currency_symbol || '৳' }}</span>
+                                    <span class="input-group-text bg-light fw-bold">{{ form.currency_symbol || '€' }}</span>
                                     <input 
                                         type="number" 
                                         class="form-control" 
@@ -251,10 +251,10 @@
 
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">
-                                    Free Delivery Minimum Amount ({{ form.currency_symbol || '৳' }})
+                                    Free Delivery Minimum Amount ({{ form.currency_symbol || '€' }})
                                 </label>
                                 <div class="input-group">
-                                    <span class="input-group-text bg-light fw-bold">{{ form.currency_symbol || '৳' }}</span>
+                                    <span class="input-group-text bg-light fw-bold">{{ form.currency_symbol || '€' }}</span>
                                     <input 
                                         type="number" 
                                         class="form-control" 
@@ -287,16 +287,16 @@
                                     type="text" 
                                     class="form-control" 
                                     v-model="form.currency_symbol" 
-                                    placeholder="৳"
+                                    placeholder="€"
                                     maxlength="5"
                                 />
-                                <small class="text-muted">e.g. ৳, Tk, $, €</small>
+                                <small class="text-muted">e.g. €, $, £</small>
                             </div>
 
                             <div class="col-md-3">
                                 <label class="form-label fw-semibold">Minimum Order Amount</label>
                                 <div class="input-group">
-                                    <span class="input-group-text bg-light fw-bold">{{ form.currency_symbol || '৳' }}</span>
+                                    <span class="input-group-text bg-light fw-bold">{{ form.currency_symbol || '€' }}</span>
                                     <input 
                                         type="number" 
                                         class="form-control" 
@@ -422,7 +422,7 @@
                                         type="text" 
                                         class="form-control" 
                                         v-model="form.whatsapp_number" 
-                                        placeholder="e.g. +8801700000000"
+                                        placeholder="e.g. +4922175958098"
                                     />
                                 </div>
                             </div>
@@ -468,7 +468,10 @@
 import { ref, onMounted } from 'vue'
 import AdminMaster from '@/components/admin/AdminMaster.vue'
 import api from '@/utils/axios'
+import { useSettingsStore } from '@/stores/settings'
+import { loadStoreWhatsApp } from '@/utils/whatsapp'
 
+const settingsStore = useSettingsStore()
 const activeTab = ref('profile')
 const isLoading = ref(false)
 const isSaving = ref(false)
@@ -487,7 +490,7 @@ const form = ref({
     delivery_fee: 50,
     free_delivery_min_amount: 1000,
     estimated_delivery_time: '30 - 45 Minutes',
-    currency_symbol: '৳',
+    currency_symbol: '€',
     min_order_amount: 200,
     sound_notification_enabled: true,
     desktop_notification_enabled: true,
@@ -551,6 +554,7 @@ const loadSettings = async () => {
                 ...form.value,
                 ...response.data.data
             }
+            settingsStore.applySettings(response.data.data)
         }
     } catch (e) {
         console.error('Failed to load settings:', e)
@@ -571,6 +575,8 @@ const saveSettings = async () => {
                 ...form.value,
                 ...response.data.data
             }
+            settingsStore.applySettings(response.data.data)
+            loadStoreWhatsApp(true)
             successMessage.value = 'Settings updated successfully!'
             // Auto hide success banner after 5s
             setTimeout(() => {

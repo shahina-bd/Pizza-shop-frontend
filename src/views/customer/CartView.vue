@@ -87,7 +87,7 @@
                                         </div>
 
                                         <div class="cart-item-price-unit">
-                                            ৳ {{ formatMoney(item.price) }} <span class="cart-muted-xs">each</span>
+                                            {{ settingsStore.currencySymbol }} {{ formatMoney(item.price) }} <span class="cart-muted-xs">each</span>
                                         </div>
 
                                         <!-- Extras Chips -->
@@ -100,7 +100,7 @@
                                             >
                                                 <i class="fas fa-plus"></i>
                                                 {{ extra.name }}
-                                                <small>(+৳{{ formatMoney(extra.price) }})</small>
+                                                <small>(+{{ settingsStore.currencySymbol }}{{ formatMoney(extra.price) }})</small>
                                             </span>
                                         </div>
 
@@ -129,7 +129,7 @@
                                             <div class="cart-item-subtotal">
                                                 <span class="cart-muted-xs">Subtotal:</span>
                                                 <span class="cart-subtotal-val">
-                                                    ৳ {{ formatMoney(Number(item.price) * item.quantity) }}
+                                                    {{ settingsStore.currencySymbol }} {{ formatMoney(Number(item.price) * item.quantity) }}
                                                 </span>
                                             </div>
                                         </div>
@@ -146,12 +146,12 @@
                             </div>
                         </div>
 
-                        <!-- 2. Shipping & Contact Information Card -->
+                        <!-- 2. Fulfillment, Schedule & Contact Details Card -->
                         <div class="cart-card">
                             <div class="cart-card-header">
                                 <div class="d-flex align-items-center gap-2">
-                                    <i class="fas fa-map-marker-alt text-amber-500"></i>
-                                    <h2 class="cart-card-title">Delivery &amp; Contact Details</h2>
+                                    <i class="fas fa-calendar-check text-amber-500"></i>
+                                    <h2 class="cart-card-title">Fulfillment, Schedule &amp; Contact</h2>
                                 </div>
                                 <span class="cart-badge-step">Step 2 of 2</span>
                             </div>
@@ -181,73 +181,231 @@
                                     </div>
                                 </div>
 
-                                <div class="row g-3">
-                                    <!-- Full Name -->
-                                    <div class="col-md-6">
-                                        <label class="cart-form-label">
-                                            Full Name <span class="text-danger">*</span>
-                                        </label>
-                                        <div class="cart-input-wrap">
-                                            <i class="far fa-user cart-input-icon"></i>
-                                            <input
-                                                type="text"
-                                                class="cart-form-control"
-                                                v-model="checkoutForm.customer_name"
-                                                placeholder="e.g. John Doe"
-                                                required
-                                            />
+                                <!-- Step 2A: Choose Fulfillment Type (Pick-Up vs Delivery) -->
+                                <div class="cart-section-block mb-4">
+                                    <label class="cart-form-label mb-2">
+                                        <i class="fas fa-truck-fast text-amber-500 me-1"></i> Choose Order Type <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="cart-fulfillment-grid">
+                                        <div
+                                            class="cart-fulfillment-card"
+                                            :class="{ active: fulfillmentType === 'pickup' }"
+                                            @click="setFulfillmentType('pickup')"
+                                        >
+                                            <div class="cart-fulfillment-radio">
+                                                <div class="cart-fulfillment-dot" v-if="fulfillmentType === 'pickup'"></div>
+                                            </div>
+                                            <div class="cart-fulfillment-icon pickup">
+                                                <i class="fas fa-store"></i>
+                                            </div>
+                                            <div class="cart-fulfillment-content">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <span class="cart-fulfillment-title">Store Pick-Up</span>
+                                                    <span class="cart-badge-free">FREE</span>
+                                                </div>
+                                                <p class="cart-fulfillment-desc">Ready hot &amp; fresh at our Dhanmondi pickup counter.</p>
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            class="cart-fulfillment-card"
+                                            :class="{ active: fulfillmentType === 'delivery' }"
+                                            @click="setFulfillmentType('delivery')"
+                                        >
+                                            <div class="cart-fulfillment-radio">
+                                                <div class="cart-fulfillment-dot" v-if="fulfillmentType === 'delivery'"></div>
+                                            </div>
+                                            <div class="cart-fulfillment-icon delivery">
+                                                <i class="fas fa-motorcycle"></i>
+                                            </div>
+                                            <div class="cart-fulfillment-content">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <span class="cart-fulfillment-title">Home Delivery</span>
+                                                    <span class="cart-badge-free">FREE</span>
+                                                </div>
+                                                <p class="cart-fulfillment-desc">Delivered to your doorstep straight from the oven.</p>
+                                            </div>
                                         </div>
                                     </div>
 
-                                    <!-- Phone Number -->
-                                    <div class="col-md-6">
-                                        <label class="cart-form-label">
-                                            Phone Number <span class="text-danger">*</span>
-                                        </label>
-                                        <div class="cart-input-wrap">
-                                            <i class="fas fa-phone-alt cart-input-icon"></i>
-                                            <input
-                                                type="tel"
-                                                class="cart-form-control"
-                                                v-model="checkoutForm.customer_phone"
-                                                placeholder="e.g. 01712345678"
-                                                required
-                                            />
+                                    <!-- Pick-Up Location Banner -->
+                                    <div v-if="fulfillmentType === 'pickup'" class="cart-pickup-banner mt-3 animate-fade-in">
+                                        <div class="d-flex align-items-start gap-3">
+                                            <div class="pickup-banner-icon">
+                                                <i class="fas fa-map-marker-alt"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
+                                                    <strong class="pickup-store-name">Pizza Delicious Restaurant &amp; Counter</strong>
+                                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                                        <i class="fas fa-door-open me-1"></i> Open {{ storeSettings.opening_hours }}
+                                                    </span>
+                                                </div>
+                                                <p class="pickup-address mb-1">
+                                                    <i class="fas fa-location-dot me-1 text-danger"></i> {{ storeSettings.store_address }}
+                                                </p>
+                                                <span class="pickup-tip">
+                                                    <i class="fas fa-bell me-1 text-warning"></i> Your pizza will be prepared freshly for your scheduled time slot.
+                                                </span>
+                                            </div>
                                         </div>
                                     </div>
+                                </div>
 
-                                    <!-- Email Address -->
-                                    <div class="col-12">
-                                        <label class="cart-form-label">
-                                            Email Address <span class="text-danger">*</span>
+                                <!-- Step 2B: Choose Date & Time Schedule -->
+                                <div class="cart-section-block mb-4">
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                        <label class="cart-form-label mb-0">
+                                            <i class="far fa-clock text-amber-500 me-1"></i> Choose Date &amp; Time <span class="text-danger">*</span>
                                         </label>
-                                        <div class="cart-input-wrap">
-                                            <i class="far fa-envelope cart-input-icon"></i>
-                                            <input
-                                                type="email"
-                                                class="cart-form-control"
-                                                v-model="checkoutForm.customer_email"
-                                                placeholder="e.g. john@example.com"
-                                                required
-                                            />
-                                        </div>
-                                        <small class="cart-muted-xs mt-1 d-block">We'll send order receipts and delivery updates here.</small>
+                                        <span class="cart-schedule-badge">
+                                            <i class="fas fa-calendar-check me-1"></i> {{ formattedDatePreview }} • {{ selectedTime }}
+                                        </span>
                                     </div>
 
-                                    <!-- Delivery Address -->
-                                    <div class="col-12">
-                                        <label class="cart-form-label">
-                                            Delivery Address <span class="text-danger">*</span>
-                                        </label>
-                                        <div class="cart-input-wrap align-items-start">
-                                            <i class="fas fa-home cart-input-icon mt-3"></i>
-                                            <textarea
-                                                class="cart-form-control cart-textarea"
-                                                rows="3"
-                                                v-model="checkoutForm.shipping_address"
-                                                placeholder="House/Apartment #, Road #, Area, City..."
-                                                required
-                                            ></textarea>
+                                    <!-- Date Options Buttons -->
+                                    <div class="cart-date-options mb-2">
+                                        <button
+                                            type="button"
+                                            class="cart-date-btn"
+                                            :class="{ active: selectedDateOption === 'today' }"
+                                            @click="selectedDateOption = 'today'"
+                                        >
+                                            <i class="fas fa-calendar-day me-1"></i> Today
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="cart-date-btn"
+                                            :class="{ active: selectedDateOption === 'tomorrow' }"
+                                            @click="selectedDateOption = 'tomorrow'"
+                                        >
+                                            <i class="fas fa-sun me-1"></i> Tomorrow
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="cart-date-btn"
+                                            :class="{ active: selectedDateOption === 'custom' }"
+                                            @click="selectedDateOption = 'custom'"
+                                        >
+                                            <i class="fas fa-calendar-alt me-1"></i> Pick Date
+                                        </button>
+                                    </div>
+
+                                    <div v-if="selectedDateOption === 'custom'" class="mb-3">
+                                        <input
+                                            type="date"
+                                            class="cart-form-control w-auto"
+                                            v-model="customDate"
+                                            :min="todayDateString"
+                                        />
+                                    </div>
+
+                                    <!-- Time Slots Chips -->
+                                    <div class="cart-time-chips">
+                                        <button
+                                            v-for="slot in timeSlots"
+                                            :key="slot"
+                                            type="button"
+                                            class="cart-time-chip"
+                                            :class="{ active: selectedTime === slot }"
+                                            @click="selectedTime = slot"
+                                        >
+                                            <i v-if="slot.startsWith('ASAP')" class="fas fa-bolt text-warning me-1"></i>
+                                            {{ slot }}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Step 2C: Contact & Address Information -->
+                                <div class="cart-section-block mb-4 pt-3 border-top">
+                                    <label class="cart-form-label mb-3">
+                                        <i class="far fa-user text-amber-500 me-1"></i> Contact &amp; {{ fulfillmentType === 'pickup' ? 'Pick-Up Notes' : 'Delivery Address' }}
+                                    </label>
+
+                                    <div class="row g-3">
+                                        <!-- Full Name -->
+                                        <div class="col-md-6">
+                                            <label class="cart-form-label">
+                                                Full Name <span class="text-danger">*</span>
+                                            </label>
+                                            <div class="cart-input-wrap">
+                                                <i class="far fa-user cart-input-icon"></i>
+                                                <input
+                                                    type="text"
+                                                    class="cart-form-control"
+                                                    v-model="checkoutForm.customer_name"
+                                                    placeholder="e.g. John Doe"
+                                                    required
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <!-- Phone Number -->
+                                        <div class="col-md-6">
+                                            <label class="cart-form-label">
+                                                Phone Number <span class="text-danger">*</span>
+                                            </label>
+                                            <div class="cart-input-wrap">
+                                                <i class="fas fa-phone-alt cart-input-icon"></i>
+                                                <input
+                                                    type="tel"
+                                                    class="cart-form-control"
+                                                    v-model="checkoutForm.customer_phone"
+                                                    placeholder="e.g. 01712345678"
+                                                    required
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <!-- Email Address -->
+                                        <div class="col-12">
+                                            <label class="cart-form-label">
+                                                Email Address <span class="text-danger">*</span>
+                                            </label>
+                                            <div class="cart-input-wrap">
+                                                <i class="far fa-envelope cart-input-icon"></i>
+                                                <input
+                                                    type="email"
+                                                    class="cart-form-control"
+                                                    v-model="checkoutForm.customer_email"
+                                                    placeholder="e.g. john@example.com"
+                                                    required
+                                                />
+                                            </div>
+                                            <small class="cart-muted-xs mt-1 d-block">We'll send order receipts and notifications here.</small>
+                                        </div>
+
+                                        <!-- Delivery Address (if Delivery) -->
+                                        <div class="col-12" v-if="fulfillmentType === 'delivery'">
+                                            <label class="cart-form-label">
+                                                Delivery Address <span class="text-danger">*</span>
+                                            </label>
+                                            <div class="cart-input-wrap align-items-start">
+                                                <i class="fas fa-home cart-input-icon mt-3"></i>
+                                                <textarea
+                                                    class="cart-form-control cart-textarea"
+                                                    rows="3"
+                                                    v-model="checkoutForm.shipping_address"
+                                                    placeholder="House/Apartment #, Road #, Area, City..."
+                                                    required
+                                                ></textarea>
+                                            </div>
+                                        </div>
+
+                                        <!-- Pick-up Notes (if Store Pick-Up) -->
+                                        <div class="col-12" v-else>
+                                            <label class="cart-form-label">
+                                                Pick-Up Instructions / Note <span class="cart-muted-xs">(Optional)</span>
+                                            </label>
+                                            <div class="cart-input-wrap align-items-start">
+                                                <i class="fas fa-comment-dots cart-input-icon mt-3"></i>
+                                                <textarea
+                                                    class="cart-form-control cart-textarea"
+                                                    rows="2"
+                                                    v-model="pickupNotes"
+                                                    placeholder="e.g. Arriving by car, vehicle plate #, or please pack extra oregano..."
+                                                ></textarea>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -282,7 +440,7 @@
                                             </div>
                                         </div>
 
-                                        <!-- Cash On Delivery -->
+                                        <!-- Cash / Pay at Counter -->
                                         <div
                                             class="cart-payment-option"
                                             :class="{ active: checkoutForm.payment_method === 'cod' }"
@@ -295,9 +453,11 @@
                                                 <i class="fas fa-money-bill-wave"></i>
                                             </div>
                                             <div class="cart-payment-details">
-                                                <span class="cart-payment-title">Cash On Delivery (COD)</span>
+                                                <span class="cart-payment-title">
+                                                    {{ fulfillmentType === 'pickup' ? 'Pay at Restaurant Counter' : 'Cash On Delivery (COD)' }}
+                                                </span>
                                                 <p class="cart-payment-desc">
-                                                    Pay in cash directly to our rider when your hot pizza is delivered.
+                                                    {{ fulfillmentType === 'pickup' ? 'Pay in cash or card when picking up your hot pizza at counter.' : 'Pay in cash directly to our rider when your hot pizza is delivered.' }}
                                                 </p>
                                             </div>
                                         </div>
@@ -319,20 +479,35 @@
                                     <!-- Summary Breakdown -->
                                     <div class="cart-summary-row">
                                         <span class="cart-summary-label">Items Subtotal ({{ cartStore.totalItems }})</span>
-                                        <span class="cart-summary-val">৳ {{ formatMoney(cartStore.totalAmount) }}</span>
+                                        <span class="cart-summary-val">{{ settingsStore.currencySymbol }} {{ formatMoney(cartStore.totalAmount) }}</span>
                                     </div>
 
                                     <div class="cart-summary-row">
-                                        <span class="cart-summary-label">Delivery Fee</span>
-                                        <span class="cart-summary-val text-success fw-bold">FREE</span>
-                                    </div>
-
-                                    <div class="cart-summary-row">
-                                        <span class="cart-summary-label">Estimated Delivery Time</span>
+                                        <span class="cart-summary-label">Order Type</span>
                                         <span class="cart-summary-val">
-                                            <i class="far fa-clock text-amber-500 me-1"></i>
-                                            30–45 mins
+                                            <span v-if="fulfillmentType === 'pickup'" class="cart-summary-badge-pickup">
+                                                <i class="fas fa-store me-1"></i> Store Pick-Up
+                                            </span>
+                                            <span v-else class="cart-summary-badge-delivery">
+                                                <i class="fas fa-motorcycle me-1"></i> Home Delivery
+                                            </span>
                                         </span>
+                                    </div>
+
+                                    <div class="cart-summary-row">
+                                        <span class="cart-summary-label">Scheduled For</span>
+                                        <span class="cart-summary-val text-end" style="max-width: 65%;">
+                                            <span class="cart-summary-time-tag">
+                                                <i class="far fa-clock text-amber-500 me-1"></i>
+                                                {{ formattedDatePreview }}
+                                            </span>
+                                            <span class="d-block text-muted small mt-1 font-monospace">{{ selectedTime }}</span>
+                                        </span>
+                                    </div>
+
+                                    <div class="cart-summary-row">
+                                        <span class="cart-summary-label">Fulfillment Fee</span>
+                                        <span class="cart-summary-val text-success fw-bold">FREE</span>
                                     </div>
 
                                     <!-- Promo Code Accordion / Input -->
@@ -366,7 +541,7 @@
                                             <span class="cart-tax-note">All taxes &amp; VAT included</span>
                                         </div>
                                         <div class="cart-total-amount">
-                                            ৳ {{ formatMoney(cartStore.totalAmount) }}
+                                            {{ settingsStore.currencySymbol }} {{ formatMoney(cartStore.totalAmount) }}
                                         </div>
                                     </div>
 
@@ -383,8 +558,20 @@
                                         </span>
                                         <span v-else class="d-flex align-items-center justify-content-center gap-2">
                                             <i class="fas fa-lock"></i>
-                                            Place Order • ৳ {{ formatMoney(cartStore.totalAmount) }}
+                                            Place Order • {{ settingsStore.currencySymbol }} {{ formatMoney(cartStore.totalAmount) }}
                                         </span>
+                                    </button>
+
+                                    <!-- Direct WhatsApp Order CTA -->
+                                    <button
+                                        type="button"
+                                        class="cart-btn-whatsapp w-100 mt-2"
+                                        @click="sendCartViaWhatsApp"
+                                        :disabled="cartStore.items.length === 0"
+                                        title="Submit this entire cart directly on WhatsApp"
+                                    >
+                                        <i class="fa-brands fa-whatsapp me-2"></i>
+                                        Order Entire Cart on WhatsApp
                                     </button>
 
                                     <!-- Trust Badges -->
@@ -413,18 +600,21 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import api from '@/utils/axios'
 import { useCartStore } from '@/stores/cart'
 import { useCustomerAuthStore } from '@/stores/customerAuth'
+import { useSettingsStore } from '@/stores/settings'
 import CustomerMaster from '@/components/customer/CustomerMaster.vue'
 import { getProductImageUrl, handleImageError } from '@/utils/imageHelper'
+import { DEFAULT_WHATSAPP_NUMBER, DEFAULT_WHATSAPP_DISPLAY, normalizeWhatsAppNumber, buildWhatsAppUrl } from '@/utils/whatsapp'
 
 const router = useRouter()
 const route = useRoute()
 const cartStore = useCartStore()
 const customerAuthStore = useCustomerAuthStore()
+const settingsStore = useSettingsStore()
 
 const isCheckingOut = ref(false)
 const errorMessage = ref('')
@@ -432,6 +622,83 @@ const errorMessage = ref('')
 const promoCode = ref('')
 const promoMessage = ref('')
 const promoValid = ref(false)
+
+// Fulfillment & Scheduling state
+const fulfillmentType = ref(cartStore.fulfillmentType || 'pickup')
+const selectedDateOption = ref(
+    cartStore.fulfillmentDate && cartStore.fulfillmentDate.toLowerCase().includes('tomorrow')
+        ? 'tomorrow'
+        : cartStore.fulfillmentDate && !cartStore.fulfillmentDate.toLowerCase().includes('today') && cartStore.fulfillmentDate.includes('-')
+            ? 'custom'
+            : 'today'
+)
+const customDate = ref(
+    selectedDateOption.value === 'custom' && cartStore.fulfillmentDate ? cartStore.fulfillmentDate : ''
+)
+const selectedTime = ref(cartStore.fulfillmentTime || 'ASAP (20-30 mins)')
+const pickupNotes = ref('')
+const storeWhatsApp = ref(DEFAULT_WHATSAPP_NUMBER)
+const storeSettings = ref({
+    store_address: 'House 12, Road 5, Dhanmondi, Dhaka 1205',
+    opening_hours: '10:00 AM - 11:00 PM (Everyday)',
+    contact_phone: DEFAULT_WHATSAPP_DISPLAY,
+    whatsapp_number: `+${DEFAULT_WHATSAPP_NUMBER}`,
+})
+
+const timeSlots = [
+    'ASAP (20-30 mins)',
+    '12:30 PM',
+    '01:00 PM',
+    '01:30 PM',
+    '02:00 PM',
+    '06:00 PM',
+    '06:30 PM',
+    '07:00 PM',
+    '07:30 PM',
+    '08:00 PM',
+    '08:30 PM',
+    '09:00 PM',
+    '09:30 PM',
+    '10:00 PM',
+]
+
+const todayDateString = computed(() => {
+    const d = new Date()
+    return d.toISOString().split('T')[0]
+})
+
+const getFormattedDate = () => {
+    const d = new Date()
+    if (selectedDateOption.value === 'tomorrow') {
+        d.setDate(d.getDate() + 1)
+        return (
+            d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) +
+            ' (Tomorrow)'
+        )
+    } else if (selectedDateOption.value === 'custom' && customDate.value) {
+        const parts = customDate.value.split('-')
+        if (parts.length === 3) {
+            const cd = new Date(parts[0], parts[1] - 1, parts[2])
+            return cd.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+        }
+    }
+    return (
+        d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) +
+        ' (Today)'
+    )
+}
+
+const formattedDatePreview = computed(() => getFormattedDate())
+
+const setFulfillmentType = (type) => {
+    fulfillmentType.value = type
+    cartStore.setFulfillment(type, getFormattedDate(), selectedTime.value)
+}
+
+// Keep cartStore synchronized
+watch([fulfillmentType, () => getFormattedDate(), selectedTime], ([type, date, time]) => {
+    cartStore.setFulfillment(type, date, time)
+})
 
 const checkoutForm = ref({
     customer_name: '',
@@ -441,13 +708,33 @@ const checkoutForm = ref({
     payment_method: 'sslcommerz',
 })
 
+const fetchSettings = async () => {
+    try {
+        const res = await api.get('v1/settings')
+        const data = res.data?.data || res.data
+        if (data) {
+            if (data.store_address) storeSettings.value.store_address = data.store_address
+            if (data.opening_hours) storeSettings.value.opening_hours = data.opening_hours
+            if (data.whatsapp_number) {
+                storeSettings.value.whatsapp_number = data.whatsapp_number
+                storeWhatsApp.value = normalizeWhatsAppNumber(data.whatsapp_number)
+            }
+        }
+    } catch {
+        // Fallback to default store info silently
+    }
+}
+
 onMounted(() => {
+    fetchSettings()
     if (customerAuthStore.user) {
         checkoutForm.value.customer_name = customerAuthStore.user.name ?? ''
         checkoutForm.value.customer_email = customerAuthStore.user.email ?? ''
         checkoutForm.value.customer_phone = customerAuthStore.user.mobile ?? ''
         checkoutForm.value.shipping_address = customerAuthStore.user.address ?? ''
     }
+    // Initialize fulfillment in store if not present
+    cartStore.setFulfillment(fulfillmentType.value, getFormattedDate(), selectedTime.value)
 })
 
 const formatMoney = (value) =>
@@ -498,8 +785,8 @@ const confirmOrder = async () => {
         return
     }
 
-    if (!checkoutForm.value.shipping_address.trim()) {
-        errorMessage.value = 'Shipping delivery address is required.'
+    if (fulfillmentType.value === 'delivery' && !checkoutForm.value.shipping_address.trim()) {
+        errorMessage.value = 'Delivery address is required for Home Delivery.'
         return
     }
 
@@ -511,15 +798,26 @@ const confirmOrder = async () => {
     isCheckingOut.value = true
 
     try {
+        const orderDate = getFormattedDate()
+        const orderTime = selectedTime.value
+        let formattedAddress = ''
+
+        if (fulfillmentType.value === 'pickup') {
+            const noteSuffix = pickupNotes.value.trim() ? ` | Pickup Note: ${pickupNotes.value.trim()}` : ''
+            formattedAddress = `[Store Pick-Up] Scheduled: ${orderDate} at ${orderTime} | Location: ${storeSettings.value.store_address}${noteSuffix}`
+        } else {
+            formattedAddress = `[Home Delivery] Scheduled: ${orderDate} at ${orderTime} | Address: ${checkoutForm.value.shipping_address.trim()}`
+        }
+
         const payload = {
             user_id: customerAuthStore.user.id ?? '',
             customer_name: checkoutForm.value.customer_name.trim(),
             customer_email: checkoutForm.value.customer_email.trim(),
             customer_phone: checkoutForm.value.customer_phone.trim(),
-            address: checkoutForm.value.shipping_address.trim(),
+            address: formattedAddress,
             payment_method: checkoutForm.value.payment_method,
 
-            items: cartStore.items.map(item => ({
+            items: cartStore.items.map((item) => ({
                 pizza_id: item.id,
                 quantity: item.quantity,
                 extras: item.extras ?? [],
@@ -548,6 +846,59 @@ const confirmOrder = async () => {
     } finally {
         isCheckingOut.value = false
     }
+}
+
+const sendCartViaWhatsApp = () => {
+    if (cartStore.items.length === 0) {
+        errorMessage.value = 'Your cart is empty.'
+        return
+    }
+
+    const orderDate = getFormattedDate()
+    const orderTime = selectedTime.value
+    const typeLabel = fulfillmentType.value === 'pickup' ? '🏬 Store Pick-Up' : '🛵 Home Delivery'
+    const locationText =
+        fulfillmentType.value === 'pickup'
+            ? storeSettings.value.store_address + (pickupNotes.value.trim() ? ` (Note: ${pickupNotes.value.trim()})` : '')
+            : (checkoutForm.value.shipping_address.trim() || 'Address will be confirmed on WhatsApp')
+
+    let itemsText = ''
+    cartStore.items.forEach((item, idx) => {
+        const itemExtras =
+            item.extras && item.extras.length > 0
+                ? '\n   ' + item.extras.map((e) => `+ ${e.name} (${settingsStore.currencySymbol}${Number(e.price).toFixed(2)})`).join(', ')
+                : ''
+        itemsText += `${idx + 1}. *${item.name}* x${item.quantity} - ${settingsStore.currencySymbol}${(Number(item.price) * item.quantity).toFixed(2)}${itemExtras}\n`
+    })
+
+    const customerName = checkoutForm.value.customer_name.trim() || customerAuthStore.user?.name || 'Customer'
+    const customerPhone = checkoutForm.value.customer_phone.trim() || customerAuthStore.user?.mobile || 'Not specified'
+
+    const paymentLabel =
+        checkoutForm.value.payment_method === 'sslcommerz'
+            ? 'Online Payment (SSLCommerz)'
+            : fulfillmentType.value === 'pickup'
+              ? 'Pay at Restaurant Counter'
+              : 'Cash on Delivery (COD)'
+
+    const message = `🍕 *NEW ORDER FROM CART*
+━━━━━━━━━━━━━━━━━━━━
+👤 *Customer:* ${customerName}
+📞 *Phone:* ${customerPhone}
+📋 *Order Type:* ${typeLabel}
+📅 *Date:* ${orderDate}
+⏰ *Time:* ${orderTime}
+📍 *Location:* ${locationText}
+━━━━━━━━━━━━━━━━━━━━
+🛒 *Order Items:*
+${itemsText}
+💰 *Total Amount:* ${settingsStore.currencySymbol} ${cartStore.totalAmount.toFixed(2)}
+💳 *Payment:* ${paymentLabel}
+━━━━━━━━━━━━━━━━━━━━
+Hello! I would like to confirm and place this order via WhatsApp. Please check and let me know when ready!`
+
+    const whatsappUrl = buildWhatsAppUrl(storeWhatsApp.value, message)
+    window.open(whatsappUrl, '_blank')
 }
 </script>
 
@@ -1298,6 +1649,289 @@ const confirmOrder = async () => {
 
     .cart-summary-sticky {
         position: static;
+    }
+}
+
+/* Order Type (Pick-Up vs Delivery) & Schedule UI */
+.cart-section-block {
+    margin-bottom: 1.5rem;
+}
+
+.cart-fulfillment-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.cart-fulfillment-card {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem 1.1rem;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cart-fulfillment-card:hover {
+    border-color: #cbd5e1;
+    background: #fafaf9;
+}
+
+.cart-fulfillment-card.active {
+    border-color: var(--pizza-gold, #fac564);
+    background: #fffdf7;
+    box-shadow: 0 0 0 3px rgba(250, 197, 100, 0.2);
+}
+
+.cart-fulfillment-radio {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.cart-fulfillment-card.active .cart-fulfillment-radio {
+    border-color: var(--pizza-gold, #fac564);
+}
+
+.cart-fulfillment-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--pizza-gold, #fac564);
+}
+
+.cart-fulfillment-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.cart-fulfillment-icon.pickup {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.cart-fulfillment-icon.delivery {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.cart-fulfillment-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.cart-fulfillment-title {
+    font-size: 0.925rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.cart-fulfillment-desc {
+    font-size: 0.775rem;
+    color: #64748b;
+    margin: 0.2rem 0 0;
+    line-height: 1.3;
+}
+
+.cart-badge-free {
+    display: inline-block;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.675rem;
+    font-weight: 700;
+    color: #065f46;
+    background: #d1fae5;
+    border-radius: 999px;
+}
+
+/* Pickup Store Banner */
+.cart-pickup-banner {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    padding: 0.9rem 1.1rem;
+}
+
+.pickup-banner-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #fef3c7;
+    color: #d97706;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.pickup-store-name {
+    font-size: 0.9rem;
+    color: #78350f;
+}
+
+.pickup-address {
+    font-size: 0.825rem;
+    color: #451a03;
+    font-weight: 500;
+}
+
+.pickup-tip {
+    font-size: 0.775rem;
+    color: #92400e;
+}
+
+/* Date & Time Selector */
+.cart-schedule-badge {
+    font-size: 0.775rem;
+    font-weight: 600;
+    color: #92400e;
+    background: #fef3c7;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.cart-date-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.cart-date-btn {
+    padding: 0.45rem 1rem;
+    font-size: 0.825rem;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.cart-date-btn:hover {
+    border-color: #94a3b8;
+    background: #f8fafc;
+}
+
+.cart-date-btn.active {
+    background: var(--pizza-gold, #fac564);
+    border-color: var(--pizza-gold, #fac564);
+    color: #000;
+    font-weight: 700;
+    box-shadow: 0 2px 4px rgba(250, 197, 100, 0.3);
+}
+
+.cart-time-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.cart-time-chip {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.775rem;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.cart-time-chip:hover {
+    border-color: #cbd5e1;
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.cart-time-chip.active {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: var(--pizza-gold, #fac564);
+    font-weight: 700;
+}
+
+/* Order Summary Extras */
+.cart-summary-badge-pickup {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #92400e;
+    background: #fef3c7;
+    border-radius: 999px;
+}
+
+.cart-summary-badge-delivery {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #0369a1;
+    background: #e0f2fe;
+    border-radius: 999px;
+}
+
+.cart-summary-time-tag {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+/* WhatsApp CTA Button */
+.cart-btn-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.25rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+    background: #25D366;
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(37, 211, 102, 0.35);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.cart-btn-whatsapp:hover:not(:disabled) {
+    background: #1eb956;
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(37, 211, 102, 0.45);
+}
+
+.cart-btn-whatsapp:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+@media (max-width: 575.98px) {
+    .cart-fulfillment-grid {
+        grid-template-columns: 1fr;
     }
 }
 </style>

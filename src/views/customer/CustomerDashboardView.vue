@@ -143,7 +143,7 @@
                                                     </router-link>
                                                 </td>
                                                 <td>
-                                                    <span class="cd-price">৳ {{ formatMoney(order.total) }}</span>
+                                                    <span class="cd-price">{{ settingsStore.currencySymbol }} {{ formatMoney(order.total) }}</span>
                                                     <span class="cd-muted-text" v-if="order.item_quantity">
                                                         {{ itemLabel(order.item_quantity) }}
                                                     </span>
@@ -191,8 +191,10 @@ import { ref, computed, onMounted } from 'vue'
 import api from '@/utils/axios'
 import CustomerMaster from '@/components/customer/CustomerMaster.vue'
 import { useCustomerAuthStore } from '@/stores/customerAuth'
+import { useSettingsStore } from '@/stores/settings'
 
 const customerAuthStore = useCustomerAuthStore()
+const settingsStore = useSettingsStore()
 
 const orders = ref([])
 const isLoading = ref(false)

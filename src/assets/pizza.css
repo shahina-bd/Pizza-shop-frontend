@@ -1033,3 +1033,55 @@ body {
   }
 }
 
+/* Floating WhatsApp Button */
+.pizza-floating-whatsapp {
+  position: fixed;
+  bottom: 35px;
+  left: 35px;
+  background: #25d366;
+  color: #ffffff !important;
+  padding: 12px 20px;
+  border-radius: 50px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 10px 25px rgba(37, 211, 102, 0.45);
+  z-index: 1040;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.5px;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.pizza-floating-whatsapp i {
+  font-size: 1.4rem;
+  transition: transform 0.3s ease;
+}
+
+.pizza-floating-whatsapp:hover {
+  transform: translateY(-4px) scale(1.05);
+  background: #1eb954;
+  box-shadow: 0 15px 35px rgba(37, 211, 102, 0.6);
+  color: #ffffff !important;
+}
+
+.pizza-floating-whatsapp:hover i {
+  transform: scale(1.15) rotate(8deg);
+}
+
+@media (max-width: 768px) {
+  .pizza-floating-whatsapp {
+    bottom: 25px;
+    left: 25px;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  .pizza-floating-wa-label {
+    display: none;
+  }
+}
+

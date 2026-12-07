@@ -20,7 +20,7 @@
                     <div class="card bg-primary text-white">
                         <div class="card-body">
                             <h6 class="card-title">Total Sales</h6>
-                            <h3 class="mb-0">৳{{ totalSales.toLocaleString() }}</h3>
+                            <h3 class="mb-0">{{ settingsStore.currencySymbol }}{{ totalSales.toLocaleString() }}</h3>
                         </div>
                     </div>
                 </div>
@@ -36,7 +36,7 @@
                     <div class="card bg-info text-white">
                         <div class="card-body">
                             <h6 class="card-title">Average Order Value</h6>
-                            <h3 class="mb-0">৳{{ avgOrderValue.toLocaleString() }}</h3>
+                            <h3 class="mb-0">{{ settingsStore.currencySymbol }}{{ avgOrderValue.toLocaleString() }}</h3>
                         </div>
                     </div>
                 </div>
@@ -75,8 +75,8 @@
                                         <tr v-for="row in salesData" :key="row.date">
                                             <td>{{ formatDate(row.date) }}</td>
                                             <td>{{ row.orders }}</td>
-                                            <td>৳{{ row.revenue.toLocaleString() }}</td>
-                                            <td>৳{{ (row.revenue / row.orders).toLocaleString() }}</td>
+                                            <td>{{ settingsStore.currencySymbol }}{{ row.revenue.toLocaleString() }}</td>
+                                            <td>{{ settingsStore.currencySymbol }}{{ (row.revenue / row.orders).toLocaleString() }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -97,7 +97,9 @@ import { ref, onMounted } from 'vue'
 import AdminMaster from '@/components/admin/AdminMaster.vue'
 import ReportFilter from '@/components/admin/ReportFilter.vue'
 import api from '@/utils/axios'
+import { useSettingsStore } from '@/stores/settings'
 
+const settingsStore = useSettingsStore()
 const isLoading = ref(false)
 const totalSales = ref(0)
 const totalOrders = ref(0)

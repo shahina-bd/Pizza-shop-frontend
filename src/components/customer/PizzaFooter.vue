@@ -10,7 +10,15 @@
                     </p>
 
                     <div class="pizza-footer-social">
-                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a
+                            :href="whatsAppUrl"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="WhatsApp Business"
+                            :title="`Chat on WhatsApp (${displayWhatsApp})`"
+                        >
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </a>
                         <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
                         <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
                     </div>
@@ -73,11 +81,24 @@
                         </li>
                         <li>
                             <i class="fas fa-phone"></i>
-                            <span>+2 392 3929 210</span>
+                            <a :href="`tel:+${storeWhatsApp}`" style="color: inherit; text-decoration: none;">
+                                {{ displayWhatsApp }}
+                            </a>
+                        </li>
+                        <li>
+                            <i class="fa-brands fa-whatsapp" style="color: #25d366;"></i>
+                            <a
+                                :href="whatsAppUrl"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style="color: inherit; text-decoration: none;"
+                            >
+                                WhatsApp Business: {{ displayWhatsApp }}
+                            </a>
                         </li>
                         <li>
                             <i class="fas fa-envelope"></i>
-                            <span>info@yourdomain.com</span>
+                            <span>info@pizznapoli.de</span>
                         </li>
                     </ul>
                 </div>
@@ -85,7 +106,7 @@
 
             <div class="pizza-footer-bottom">
                 <p class="pizza-footer-copyright">
-                    Copyright ©{{ year }} All rights reserved | This template is made with ♥ by Colorlib
+                    Copyright ©{{ year }} Pizza Napoli. All rights reserved.
                 </p>
             </div>
         </div>
@@ -93,5 +114,20 @@
 </template>
 
 <script setup>
+import { computed, onMounted } from 'vue'
+import { useStoreWhatsApp } from '@/utils/whatsapp'
+
 const year = new Date().getFullYear()
+const { storeWhatsApp, displayWhatsApp, loadStoreWhatsApp, buildWhatsAppUrl } = useStoreWhatsApp()
+
+const whatsAppUrl = computed(() =>
+    buildWhatsAppUrl(
+        storeWhatsApp.value,
+        'Hello Pizza Napoli! I would like to place an order or ask a question.'
+    )
+)
+
+onMounted(() => {
+    loadStoreWhatsApp()
+})
 </script>

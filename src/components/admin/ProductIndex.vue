@@ -77,7 +77,7 @@
 
                                     <td>{{ product.name }}</td>
                                     <td>{{ product.category?.name ?? 'N/A' }}</td>
-                                    <td>৳ {{ product.price ?? product.selling_price ?? 0 }}</td>
+                                    <td>{{ settingsStore.currencySymbol }} {{ product.price ?? product.selling_price ?? 0 }}</td>
 
                                     <td style="max-width: 240px;">
                                         <div v-if="Array.isArray(product.extras) && product.extras.length > 0" class="d-flex flex-wrap gap-1">
@@ -86,7 +86,7 @@
                                                 :key="extra.name"
                                                 class="badge bg-warning text-dark"
                                             >
-                                                {{ extra.name }} (+৳{{ Number(extra.price).toFixed(2) }})
+                                                {{ extra.name }} (+{{ settingsStore.currencySymbol }}{{ Number(extra.price).toFixed(2) }})
                                             </span>
                                             <span
                                                 v-if="product.extras.length > 4"
@@ -193,14 +193,14 @@
 
                                             <div class="col-md-4 mb-3">
                                                 <label class="form-label">
-                                                    Price (BDT) <span class="text-danger">*</span>
+                                                    Price ({{ settingsStore.currencySymbol }}) <span class="text-danger">*</span>
                                                 </label>
                                                 <input type="number" class="form-control" placeholder="0.00" min="0"
                                                     step="0.01" v-model="form.selling_price">
                                             </div>
 
                                             <div class="col-md-4 mb-3">
-                                                <label class="form-label">Discount Price (BDT)</label>
+                                                <label class="form-label">Discount Price ({{ settingsStore.currencySymbol }})</label>
                                                 <input type="number" class="form-control" placeholder="0.00" min="0"
                                                     step="0.01" v-model="form.discount_price">
                                             </div>
@@ -261,7 +261,7 @@
                                                     </div>
                                                     <div class="col-4">
                                                         <div class="input-group input-group-sm">
-                                                            <span class="input-group-text">+ ৳</span>
+                                                            <span class="input-group-text">+ {{ settingsStore.currencySymbol }}</span>
                                                             <input
                                                                 type="number"
                                                                 class="form-control"
@@ -328,7 +328,9 @@ import api from '@/utils/axios'
 import AdminMaster from '@/components/admin/AdminMaster.vue'
 
 import { getProductImageUrl, handleImageError } from '@/utils/imageHelper'
+import { useSettingsStore } from '@/stores/settings'
 
+const settingsStore = useSettingsStore()
 const products = ref([])
 const categories = ref([])
 

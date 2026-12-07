@@ -1,8 +1,38 @@
 <IfModule mod_rewrite.c>
-  RewriteEngine On
-  RewriteBase /
-  RewriteRule ^index\.html$ - [L]
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . /index.html [L]
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+    RewriteBase /
+
+    # Handle Authorization & X-XSRF-Token Headers (for Sanctum Bearer auth)
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Forward Laravel API, Sanctum & Health Check requests to api.php
+    RewriteRule ^api(/.*)?$ api.php [L,QSA]
+    RewriteRule ^sanctum(/.*)?$ api.php [L,QSA]
+    RewriteRule ^up$ api.php [L,QSA]
+
+    # Do not rewrite api.php, index.html, or existing static files/directories
+    RewriteRule ^api\.php$ - [L]
+    RewriteRule ^index\.html$ - [L]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Vue SPA fallback
+    RewriteRule . /index.html [L]
+</IfModule>
+
+# Never cache index.html so every deployment takes effect immediately
+<IfModule mod_headers.c>
+    <FilesMatch "^index\.html$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </FilesMatch>
 </IfModule>

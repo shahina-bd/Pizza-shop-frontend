@@ -37,7 +37,30 @@
                                 <div class="info-icon"><i class="fas fa-phone"></i></div>
                                 <div class="info-content">
                                     <h4>Phone Number</h4>
-                                    <p>+1 392 3929 210 / +1 392 3929 211</p>
+                                    <p>
+                                        <a :href="`tel:+${storeWhatsApp}`" style="color: inherit; text-decoration: none;">
+                                            {{ displayWhatsApp }}
+                                        </a>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="contact-info-item">
+                                <div class="info-icon" style="color: #25d366; border-color: rgba(37, 211, 102, 0.35);">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                </div>
+                                <div class="info-content">
+                                    <h4>WhatsApp Business</h4>
+                                    <p>
+                                        <a
+                                            :href="whatsAppUrl"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            style="color: #25d366; text-decoration: none; font-weight: 600;"
+                                        >
+                                            {{ displayWhatsApp }} — Chat / Order Now
+                                        </a>
+                                    </p>
                                 </div>
                             </div>
 
@@ -45,7 +68,7 @@
                                 <div class="info-icon"><i class="fas fa-envelope"></i></div>
                                 <div class="info-content">
                                     <h4>Email Address</h4>
-                                    <p>info@pizzadelicious.com</p>
+                                    <p>info@pizznapoli.de</p>
                                 </div>
                             </div>
 
@@ -139,12 +162,20 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import api from '@/utils/axios'
 import CustomerMaster from '@/components/customer/CustomerMaster.vue'
 import { useCustomerAuthStore } from '@/stores/customerAuth'
+import { useStoreWhatsApp } from '@/utils/whatsapp'
 
 const customerAuthStore = useCustomerAuthStore()
+const { storeWhatsApp, displayWhatsApp, loadStoreWhatsApp, buildWhatsAppUrl } = useStoreWhatsApp()
+const whatsAppUrl = computed(() =>
+    buildWhatsAppUrl(
+        storeWhatsApp.value,
+        'Hello Pizza Napoli! I have an inquiry regarding an order.'
+    )
+)
 const isContactSubmitting = ref(false)
 const contactSuccess = ref(false)
 const contactError = ref('')
@@ -188,6 +219,7 @@ const handleContactSubmit = async () => {
 
 onMounted(() => {
     prefillContactForm()
+    loadStoreWhatsApp()
 })
 </script>
 

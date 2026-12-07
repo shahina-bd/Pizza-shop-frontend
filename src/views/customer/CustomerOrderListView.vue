@@ -32,7 +32,7 @@
                     </div>
                     <div class="oh-stat-card">
                         <span class="oh-stat-label">Total Spent</span>
-                        <p class="oh-stat-value">৳ {{ formatMoney(stats.total_spent) }}</p>
+                        <p class="oh-stat-value">{{ settingsStore.currencySymbol }} {{ formatMoney(stats.total_spent) }}</p>
                     </div>
                 </div>
 
@@ -107,7 +107,7 @@
                                         <span class="oh-muted-text">{{ formatTime(order.created_at) }}</span>
                                     </td>
                                     <td>
-                                        <span class="oh-price">৳ {{ formatMoney(order.total) }}</span>
+                                        <span class="oh-price">{{ settingsStore.currencySymbol }} {{ formatMoney(order.total) }}</span>
                                         <span class="oh-muted-text">{{ itemLabel(order.item_quantity) }}</span>
                                     </td>
                                     <td>
@@ -168,7 +168,9 @@
 import { ref, computed, onMounted } from 'vue'
 import api from '@/utils/axios'
 import CustomerMaster from '@/components/customer/CustomerMaster.vue'
+import { useSettingsStore } from '@/stores/settings'
 
+const settingsStore = useSettingsStore()
 const orders = ref([])
 const isLoading = ref(false)
 const currentPage = ref(1)

@@ -10,7 +10,7 @@
                                 <i class="fas fa-shield-alt"></i>
                             </div>
                             <h3 class="admin-title mb-1">Admin Portal</h3>
-                            <p class="admin-subtitle text-muted mb-0 small">
+                            <p class="admin-subtitle mb-0 small">
                                 Secure access for store management &amp; orders
                             </p>
                         </div>
@@ -23,59 +23,62 @@
                                 <div>{{ errorMessage }}</div>
                             </div>
 
+                            <!-- Warning Alert (SMS gateway not configured fallback) -->
+                            <div v-if="warningMessage" class="alert alert-warning d-flex align-items-center py-2 px-3 mb-3 rounded-3 small">
+                                <i class="fas fa-info-circle me-2 flex-shrink-0 fs-6"></i>
+                                <div>{{ warningMessage }}</div>
+                            </div>
+
                             <!-- Success Alert -->
                             <div v-if="successMessage" class="alert alert-success d-flex align-items-center py-2 px-3 mb-3 rounded-3 small">
-                                <i class="fas fa-check-circle me-2 flex-shrink-0 fs-6"></i>
+                                <i class="fas fa-envelope-open-text me-2 flex-shrink-0 fs-6"></i>
                                 <div>{{ successMessage }}</div>
                             </div>
 
                             <form @submit.prevent="handleLogin" novalidate>
-                                <!-- Mobile Number -->
+                                <!-- Mobile Number or Email -->
                                 <div class="mb-3">
                                     <div class="d-flex justify-content-between align-items-center mb-1">
                                         <label for="mobile" class="form-label text-light small fw-semibold mb-0">
-                                            Admin Mobile <span class="text-warning">*</span>
+                                            Admin Mobile or Email <span class="text-warning">*</span>
                                         </label>
-                                        <button 
-                                            type="button" 
-                                            @click="fillDefaultAdmin" 
-                                            class="btn btn-link text-warning p-0 text-decoration-none small"
-                                            style="font-size: 0.75rem;"
-                                        >
-                                            <i class="fas fa-magic me-1"></i>Fill Default
-                                        </button>
                                     </div>
                                     <div class="input-group admin-input-group">
                                         <span class="input-group-text">
-                                            <i class="fas fa-phone-alt"></i>
+                                            <i class="fas fa-user-shield"></i>
                                         </span>
                                         <input 
-                                            type="tel" 
+                                            type="text" 
                                             class="form-control" 
                                             id="mobile" 
                                             v-model.trim="form.mobile"
-                                            placeholder="01700000000" 
+                                            placeholder="Enter mobile number or email" 
                                             required
-                                            autocomplete="tel"
+                                            autocomplete="username"
                                         />
                                     </div>
+                                    <small class="admin-helper-text d-block mt-1">
+                                        Enter your registered admin mobile number or email to receive a 6-digit OTP
+                                    </small>
                                 </div>
 
                                 <!-- OTP Code -->
                                 <div class="mb-4">
                                     <label for="otp" class="form-label text-light small fw-semibold">
-                                        Security OTP <span class="text-warning">*</span>
+                                        Verification OTP <span class="text-warning">*</span>
                                     </label>
                                     <div class="input-group admin-input-group">
                                         <span class="input-group-text">
                                             <i class="fas fa-key"></i>
                                         </span>
                                         <input 
+                                            ref="otpInputRef"
                                             type="text" 
+                                            inputmode="numeric"
                                             class="form-control" 
                                             id="otp" 
                                             v-model.trim="form.otp"
-                                            placeholder="6-digit OTP" 
+                                            placeholder="6-digit OTP code" 
                                             maxlength="6" 
                                             required
                                             autocomplete="one-time-code"
@@ -84,16 +87,19 @@
                                             type="button" 
                                             class="btn btn-warning text-dark fw-bold px-3 btn-otp" 
                                             @click="sendOtp"
-                                            :disabled="otpSending"
+                                            :disabled="otpSending || resendCountdown > 0"
                                         >
                                             <span v-if="otpSending" class="spinner-border spinner-border-sm"></span>
+                                            <span v-else-if="resendCountdown > 0">
+                                                Resend ({{ resendCountdown }}s)
+                                            </span>
                                             <span v-else>
                                                 <i class="fas fa-paper-plane me-1"></i> Send OTP
                                             </span>
                                         </button>
                                     </div>
-                                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">
-                                        Click "Send OTP" to receive or auto-fill your code
+                                    <small class="admin-helper-text d-block mt-1">
+                                        Click "Send OTP" to receive your 6-digit login code by email
                                     </small>
                                 </div>
 
@@ -124,7 +130,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, nextTick, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import api from '@/utils/axios'
@@ -134,29 +140,48 @@ const authStore = useAuthStore()
 
 // Form Data
 const form = ref({
-    mobile: '01700000000',
+    mobile: '',
     otp: ''
 })
 
 // State Management
+const otpInputRef = ref(null)
 const errorMessage = ref('')
+const warningMessage = ref('')
 const successMessage = ref('')
 const otpSending = ref(false)
 const loginLoading = ref(false)
+const resendCountdown = ref(0)
+let countdownTimer = null
 
-const fillDefaultAdmin = () => {
-    form.value.mobile = '01700000000'
+const startResendTimer = (seconds = 60) => {
+    if (countdownTimer) clearInterval(countdownTimer)
+    resendCountdown.value = seconds
+    countdownTimer = setInterval(() => {
+        if (resendCountdown.value > 1) {
+            resendCountdown.value -= 1
+        } else {
+            resendCountdown.value = 0
+            clearInterval(countdownTimer)
+            countdownTimer = null
+        }
+    }, 1000)
 }
 
-// Function to send OTP
+onBeforeUnmount(() => {
+    if (countdownTimer) clearInterval(countdownTimer)
+})
+
+// Function to send OTP via Email (and optional SMS)
 const sendOtp = async () => {
     if (!form.value.mobile) {
-        errorMessage.value = 'Please provide a mobile number'
+        errorMessage.value = 'Please enter your registered admin mobile number or email.'
         return
     }
 
     otpSending.value = true
     errorMessage.value = ''
+    warningMessage.value = ''
     successMessage.value = ''
 
     try {
@@ -164,14 +189,26 @@ const sendOtp = async () => {
             mobile: form.value.mobile
         })
 
-        if (response.data?.otp) {
-            form.value.otp = String(response.data.otp)
-            successMessage.value = `OTP sent! Code: ${response.data.otp} (auto-filled).`
+        const data = response.data || {}
+        const waitSeconds = Number(data.resend_after) || 60
+        startResendTimer(waitSeconds)
+
+        if (data.email_sent || data.sms_sent) {
+            form.value.otp = ''
+            successMessage.value =
+                data.message || `6-digit OTP sent to ${data.masked_email || data.masked_mobile}. Check your inbox!`
+        } else if (data.otp) {
+            // Fallback when SMTP is not yet configured in laravel/.env
+            form.value.otp = String(data.otp)
+            warningMessage.value = `Email SMTP not configured in laravel/.env yet. Temporary OTP: ${data.otp}`
         } else {
-            successMessage.value = 'OTP has been sent. Please check your mobile or database.'
+            successMessage.value = data.message || 'OTP sent. Please check your email inbox.'
         }
+
+        await nextTick()
+        otpInputRef.value?.focus()
     } catch (error) {
-        errorMessage.value = error.response?.data?.message || 'Failed to send OTP'
+        errorMessage.value = error.response?.data?.message || 'Failed to send OTP. Please try again.'
     } finally {
         otpSending.value = false
     }
@@ -180,12 +217,13 @@ const sendOtp = async () => {
 // Function to handle Login
 const handleLogin = async () => {
     if (!form.value.mobile || !form.value.otp) {
-        errorMessage.value = 'Please provide both mobile number and OTP'
+        errorMessage.value = 'Please provide both mobile/email and 6-digit OTP.'
         return
     }
 
     loginLoading.value = true
     errorMessage.value = ''
+    warningMessage.value = ''
     successMessage.value = ''
 
     try {
@@ -244,6 +282,15 @@ const handleLogin = async () => {
     color: #ffffff;
     font-weight: 700;
     letter-spacing: 0.5px;
+}
+
+.admin-subtitle {
+    color: rgba(255, 255, 255, 0.62);
+}
+
+.admin-helper-text {
+    color: rgba(255, 255, 255, 0.52);
+    font-size: 0.74rem;
 }
 
 .admin-input-group {

@@ -93,7 +93,7 @@
                       {{ order.address }}
                     </span>
                   </td>
-                  <td>৳ {{ Number(order.total).toLocaleString() }}</td>
+                  <td>{{ settingsStore.currencySymbol }} {{ Number(order.total).toLocaleString() }}</td>
                   <td>
                     <span :class="getStatusBadgeClass(order.status)">
                       {{ capitalize(order.status) }}
@@ -243,19 +243,19 @@
                               :key="extra.name"
                               class="badge bg-warning text-dark me-1"
                             >
-                              + {{ extra.name }} (৳{{ Number(extra.price).toFixed(2) }})
+                              + {{ extra.name }} ({{ settingsStore.currencySymbol }}{{ Number(extra.price).toFixed(2) }})
                             </span>
                           </div>
                         </div>
                       </div>
                     </td>
-                    <td class="text-center">৳ {{ Number(item.price).toLocaleString() }}</td>
+                    <td class="text-center">{{ settingsStore.currencySymbol }} {{ Number(item.price).toLocaleString() }}</td>
                     <td class="text-center">{{ item.quantity }}</td>
-                    <td class="text-end fw-bold">৳ {{ (item.price * item.quantity).toLocaleString() }}</td>
+                    <td class="text-end fw-bold">{{ settingsStore.currencySymbol }} {{ (item.price * item.quantity).toLocaleString() }}</td>
                   </tr>
                   <tr>
                     <td colspan="3" class="text-end fw-bold bg-light">Grand Total</td>
-                    <td class="text-end fw-bold text-primary bg-light">৳ {{ Number(selectedOrder.total).toLocaleString() }}</td>
+                    <td class="text-end fw-bold text-primary bg-light">{{ settingsStore.currencySymbol }} {{ Number(selectedOrder.total).toLocaleString() }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -277,7 +277,9 @@ import { Modal } from 'bootstrap'
 import api from '@/utils/axios'
 import AdminMaster from '@/components/admin/AdminMaster.vue'
 import { getProductImageUrl, handleImageError } from '@/utils/imageHelper'
+import { useSettingsStore } from '@/stores/settings'
 
+const settingsStore = useSettingsStore()
 const orders = ref([])
 const pagination = ref({
   current_page: 1,

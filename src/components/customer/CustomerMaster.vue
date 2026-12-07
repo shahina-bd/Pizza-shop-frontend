@@ -110,21 +110,47 @@
             <span class="pizza-floating-cart-badge">{{ cartStore.totalItems }}</span>
         </router-link>
 
+        <!-- Floating WhatsApp Order Widget -->
+        <a
+            :href="floatingWhatsAppUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pizza-floating-whatsapp"
+            :title="`Order or Chat on WhatsApp (${displayWhatsApp})`"
+        >
+            <i class="fa-brands fa-whatsapp"></i>
+            <span class="pizza-floating-wa-label">
+                <span>Order on WhatsApp</span>
+                <small class="d-block" style="font-size: 0.72rem; font-weight: 500; opacity: 0.92;">{{ displayWhatsApp }}</small>
+            </span>
+        </a>
+
         <PizzaFooter />
     </div>
 </template>
 
 <script setup>
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useCartStore } from '@/stores/cart'
 import { useCustomerAuthStore } from '@/stores/customerAuth'
 import PizzaFooter from '@/components/customer/PizzaFooter.vue'
+import { useStoreWhatsApp } from '@/utils/whatsapp'
 
 const route = useRoute()
 const router = useRouter()
 const cartStore = useCartStore()
 const customerAuthStore = useCustomerAuthStore()
+
+// Floating WhatsApp State
+const { storeWhatsApp, displayWhatsApp, loadStoreWhatsApp, buildWhatsAppUrl } = useStoreWhatsApp()
+
+const floatingWhatsAppUrl = computed(() => {
+    return buildWhatsAppUrl(
+        storeWhatsApp.value,
+        'Hello Pizza Napoli! I would like to place an order or have an inquiry.'
+    )
+})
 
 const isBouncing = ref(false)
 const isLangOpen = ref(false)
@@ -228,6 +254,7 @@ const initGoogleTranslate = () => {
 onMounted(() => {
     document.addEventListener('click', handleClickOutside)
     initGoogleTranslate()
+    loadStoreWhatsApp()
 })
 
 onBeforeUnmount(() => {
