@@ -42,15 +42,17 @@
                                         <span class="badge bg-secondary">{{ permission.guard_name }}</span>
                                     </td>
                                     <td>{{ formatDate(permission.created_at) }}</td>
-                                    <td>
-                                        <button class="btn btn-sm btn-info me-1" @click="openEditModal(permission)"
-                                            title="Edit">
-                                            <i class="fas fa-edit"></i> Edit
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" @click="deletePermission(permission)"
-                                            title="Delete">
-                                            <i class="fas fa-trash"></i> Delete
-                                        </button>
+                                    <td class="text-nowrap">
+                                        <div class="admin-action-btns">
+                                            <button class="btn btn-sm btn-info text-white admin-action-btn" @click="openEditModal(permission)"
+                                                title="Edit">
+                                                <i class="fas fa-edit"></i><span>Edit</span>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger admin-action-btn" @click="deletePermission(permission)"
+                                                title="Delete">
+                                                <i class="fas fa-trash"></i><span>Delete</span>
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             </tbody>

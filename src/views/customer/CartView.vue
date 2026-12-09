@@ -417,25 +417,25 @@
                                     </label>
 
                                     <div class="cart-payment-methods">
-                                        <!-- SSLCommerz -->
+                                        <!-- PayPal Online Payment -->
                                         <div
                                             class="cart-payment-option"
-                                            :class="{ active: checkoutForm.payment_method === 'sslcommerz' }"
-                                            @click="checkoutForm.payment_method = 'sslcommerz'"
+                                            :class="{ active: checkoutForm.payment_method === 'paypal' }"
+                                            @click="checkoutForm.payment_method = 'paypal'"
                                         >
                                             <div class="cart-radio-circle">
-                                                <div class="cart-radio-dot" v-if="checkoutForm.payment_method === 'sslcommerz'"></div>
+                                                <div class="cart-radio-dot" v-if="checkoutForm.payment_method === 'paypal'"></div>
                                             </div>
-                                            <div class="cart-payment-icon-wrap">
-                                                <i class="fas fa-credit-card"></i>
+                                            <div class="cart-payment-icon-wrap" style="color: #003087;">
+                                                <i class="fa-brands fa-paypal"></i>
                                             </div>
                                             <div class="cart-payment-details">
                                                 <div class="d-flex align-items-center gap-2">
-                                                    <span class="cart-payment-title">Online Payment (SSLCommerz)</span>
+                                                    <span class="cart-payment-title">Online Payment (PayPal / Card)</span>
                                                     <span class="cart-badge-recommended">Instant</span>
                                                 </div>
                                                 <p class="cart-payment-desc">
-                                                    Cards (Visa, Mastercard), bKash, Nagad, Rocket, &amp; Net Banking.
+                                                    Pay securely in Euro ({{ settingsStore.currencySymbol }}) with PayPal, Debit/Credit Card, or SEPA.
                                                 </p>
                                             </div>
                                         </div>
@@ -705,7 +705,7 @@ const checkoutForm = ref({
     customer_email: '',
     customer_phone: '',
     shipping_address: '',
-    payment_method: 'sslcommerz',
+    payment_method: 'paypal',
 })
 
 const fetchSettings = async () => {
@@ -727,6 +727,11 @@ const fetchSettings = async () => {
 
 onMounted(() => {
     fetchSettings()
+    if (route.query.payment === 'cancelled') {
+        errorMessage.value = 'PayPal payment was cancelled. You can retry PayPal or choose Pay at Counter / Cash on Delivery.'
+    } else if (route.query.payment === 'failed') {
+        errorMessage.value = 'PayPal payment could not be completed. Please try again or choose another payment method.'
+    }
     if (customerAuthStore.user) {
         checkoutForm.value.customer_name = customerAuthStore.user.name ?? ''
         checkoutForm.value.customer_email = customerAuthStore.user.email ?? ''
@@ -875,8 +880,8 @@ const sendCartViaWhatsApp = () => {
     const customerPhone = checkoutForm.value.customer_phone.trim() || customerAuthStore.user?.mobile || 'Not specified'
 
     const paymentLabel =
-        checkoutForm.value.payment_method === 'sslcommerz'
-            ? 'Online Payment (SSLCommerz)'
+        checkoutForm.value.payment_method === 'paypal'
+            ? 'Online Payment (PayPal / Card)'
             : fulfillmentType.value === 'pickup'
               ? 'Pay at Restaurant Counter'
               : 'Cash on Delivery (COD)'

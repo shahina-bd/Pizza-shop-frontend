@@ -111,16 +111,18 @@
                                         </span>
                                     </td>
 
-                                    <td>
-                                        <button class="btn btn-sm btn-info me-1" @click="openModal(product)"
-                                            title="Edit">
-                                            <i class="fas fa-edit">Edit</i>
-                                        </button>
+                                    <td class="text-nowrap">
+                                        <div class="admin-action-btns">
+                                            <button class="btn btn-sm btn-info text-white admin-action-btn" @click="openModal(product)"
+                                                title="Edit">
+                                                <i class="fas fa-edit"></i><span>Edit</span>
+                                            </button>
 
-                                        <button class="btn btn-sm btn-danger" @click="deleteProduct(product)"
-                                            title="Delete">
-                                            <i class="fas fa-trash">Delete</i>
-                                        </button>
+                                            <button class="btn btn-sm btn-danger admin-action-btn" @click="deleteProduct(product)"
+                                                title="Delete">
+                                                <i class="fas fa-trash"></i><span>Delete</span>
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
 
@@ -224,12 +226,54 @@
                                             </div>
 
                                             <div class="col-12 mb-3">
-                                                <label class="form-label">Image Path</label>
-                                                <input type="text" class="form-control" placeholder="products/image.jpg"
-                                                    v-model="form.image">
-                                                <small class="text-muted">
-                                                    Example: products/image.jpg
-                                                </small>
+                                                <label class="form-label fw-semibold">Product Image</label>
+                                                <div class="d-flex align-items-start gap-3">
+                                                    <div
+                                                        class="border rounded bg-light d-flex align-items-center justify-content-center overflow-hidden flex-shrink-0"
+                                                        style="width: 92px; height: 92px;"
+                                                    >
+                                                        <img
+                                                            v-if="imagePreviewUrl"
+                                                            :src="imagePreviewUrl"
+                                                            alt="Preview"
+                                                            class="w-100 h-100"
+                                                            style="object-fit: cover;"
+                                                            @error="handleImageError"
+                                                        />
+                                                        <i v-else class="fas fa-image text-muted fa-2x"></i>
+                                                    </div>
+
+                                                    <div class="flex-grow-1">
+                                                        <div class="input-group input-group-sm mb-2">
+                                                            <input
+                                                                ref="fileInputRef"
+                                                                type="file"
+                                                                class="form-control"
+                                                                accept="image/jpeg,image/png,image/webp,image/gif"
+                                                                @change="handleImageFileChange"
+                                                            />
+                                                            <button
+                                                                v-if="selectedImageFile || form.image"
+                                                                type="button"
+                                                                class="btn btn-outline-secondary"
+                                                                @click="clearSelectedImage"
+                                                                title="Clear image"
+                                                            >
+                                                                <i class="fas fa-times"></i>
+                                                            </button>
+                                                        </div>
+                                                        <input
+                                                            type="text"
+                                                            class="form-control form-control-sm"
+                                                            placeholder="Or paste image URL (https://...)"
+                                                            v-model.trim="form.image"
+                                                            @input="onImageUrlInput"
+                                                        />
+                                                        <small class="text-muted d-block mt-1">
+                                                            Upload JPG, PNG, WebP or GIF (max 5 MB), or paste an image link.
+                                                        </small>
+                                                    </div>
+                                                </div>
                                             </div>
 
                                             <div class="col-12 mb-3">
@@ -384,10 +428,49 @@ const getProductImage = (product) => {
     return getProductImageUrl(product)
 }
 
+const selectedImageFile = ref(null)
+const imagePreviewUrl = ref('')
+const fileInputRef = ref(null)
+
+const handleImageFileChange = (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    if (file.size > 5 * 1024 * 1024) {
+        errorMessage.value = 'Image file size must be 5 MB or less.'
+        if (fileInputRef.value) fileInputRef.value.value = ''
+        return
+    }
+
+    errorMessage.value = ''
+    selectedImageFile.value = file
+    imagePreviewUrl.value = URL.createObjectURL(file)
+}
+
+const onImageUrlInput = () => {
+    if (form.value.image) {
+        selectedImageFile.value = null
+        if (fileInputRef.value) fileInputRef.value.value = ''
+        imagePreviewUrl.value = form.value.image
+    } else if (!selectedImageFile.value) {
+        imagePreviewUrl.value = ''
+    }
+}
+
+const clearSelectedImage = () => {
+    selectedImageFile.value = null
+    imagePreviewUrl.value = ''
+    form.value.image = ''
+    if (fileInputRef.value) fileInputRef.value.value = ''
+}
+
 const resetForm = () => {
     isEditMode.value = false
     selectedProductId.value = null
     errorMessage.value = ''
+    selectedImageFile.value = null
+    imagePreviewUrl.value = ''
+    if (fileInputRef.value) fileInputRef.value.value = ''
 
     form.value = {
         name: '',
@@ -424,6 +507,8 @@ const openModal = (product = null) => {
             is_active: Boolean(product.is_active ?? product.status ?? true),
             is_featured: Boolean(product.is_featured),
         }
+
+        imagePreviewUrl.value = product.image ? getProductImageUrl(product) : ''
     }
 
     const modalElement = document.getElementById('productModal')
@@ -521,27 +606,39 @@ const saveProduct = async () => {
             price: Number(e.price) || 0,
         }))
 
-    const payload = {
-        name: form.value.name,
-        category_id: form.value.category_id,
-        description: form.value.description,
-        price: form.value.selling_price,
-        selling_price: form.value.selling_price,
-        discount_price: form.value.discount_price || null,
-        stock: form.value.stock || 0,
-        image: form.value.image || null,
-        extras: cleanedExtras,
-        status: form.value.is_active ? 1 : 0,
-        is_active: form.value.is_active ? 1 : 0,
-        is_featured: form.value.is_featured ? 1 : 0,
+    const formData = new FormData()
+    formData.append('name', form.value.name)
+    formData.append('category_id', String(form.value.category_id))
+    formData.append('description', form.value.description ?? '')
+    formData.append('price', String(form.value.selling_price))
+    formData.append('selling_price', String(form.value.selling_price))
+    if (form.value.discount_price !== '' && form.value.discount_price !== null) {
+        formData.append('discount_price', String(form.value.discount_price))
+    }
+    formData.append('stock', String(form.value.stock || 0))
+    formData.append('extras', JSON.stringify(cleanedExtras))
+    formData.append('status', form.value.is_active ? '1' : '0')
+    formData.append('is_active', form.value.is_active ? '1' : '0')
+    formData.append('is_featured', form.value.is_featured ? '1' : '0')
+
+    if (selectedImageFile.value) {
+        formData.append('image_file', selectedImageFile.value)
+    } else {
+        formData.append('image', form.value.image || '')
     }
 
     try {
+        const requestConfig = {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        }
+
         if (isEditMode.value && selectedProductId.value) {
-            await api.put(`v1/admin/pizzas/${selectedProductId.value}`, payload)
+            await api.post(`v1/admin/pizzas/${selectedProductId.value}`, formData, requestConfig)
             alert('Product updated successfully')
         } else {
-            await api.post('v1/admin/pizzas', payload)
+            await api.post('v1/admin/pizzas', formData, requestConfig)
             alert('Product created successfully')
         }
 

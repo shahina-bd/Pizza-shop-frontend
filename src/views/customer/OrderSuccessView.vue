@@ -79,9 +79,11 @@ import { useRoute } from 'vue-router'
 import api from '@/utils/axios'
 import CustomerMaster from '@/components/customer/CustomerMaster.vue'
 import { useSettingsStore } from '@/stores/settings'
+import { useCartStore } from '@/stores/cart'
 
 const route = useRoute()
 const settingsStore = useSettingsStore()
+const cartStore = useCartStore()
 const order = ref(null)
 const isLoading = ref(false)
 
@@ -101,6 +103,9 @@ const fetchOrderDetails = async () => {
 }
 
 onMounted(() => {
+    if (route.query.paid === '1') {
+        cartStore.clearCart()
+    }
     fetchOrderDetails()
 })
 </script>

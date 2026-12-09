@@ -127,10 +127,7 @@ const loadCategories = async () => {
     try {
         const response = await api.get('categories')
         const allCategories = response.data.data ?? response.data
-        // Only include standard pizza categories
-        categories.value = allCategories.filter(cat =>
-            ['Vegetarian', 'Meat Lovers', 'Cheese'].includes(cat.name)
-        )
+        categories.value = Array.isArray(allCategories) ? allCategories : []
     } catch (error) {
         console.error('Category loading error:', error)
         categories.value = []
@@ -143,7 +140,7 @@ const loadProducts = async (page = 1) => {
     try {
         const params = {
             page,
-            per_page: 6
+            per_page: 12
         }
 
         if (selectedCategoryId.value !== null) {

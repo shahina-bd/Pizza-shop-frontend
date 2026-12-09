@@ -53,15 +53,17 @@
                                         </span>
                                     </td>
                                     <td>{{ formatDate(role.created_at) }}</td>
-                                    <td>
-                                        <button class="btn btn-sm btn-info me-1" @click="openEditModal(role)"
-                                            title="Edit">
-                                            <i class="fas fa-edit"></i> Edit
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" @click="deleteRole(role)"
-                                            title="Delete">
-                                            <i class="fas fa-trash"></i> Delete
-                                        </button>
+                                    <td class="text-nowrap">
+                                        <div class="admin-action-btns">
+                                            <button class="btn btn-sm btn-info text-white admin-action-btn" @click="openEditModal(role)"
+                                                title="Edit">
+                                                <i class="fas fa-edit"></i><span>Edit</span>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger admin-action-btn" @click="deleteRole(role)"
+                                                title="Delete">
+                                                <i class="fas fa-trash"></i><span>Delete</span>
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             </tbody>

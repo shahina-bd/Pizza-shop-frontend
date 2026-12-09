@@ -105,13 +105,15 @@
                     </span>
                   </td>
                   <td>{{ formatDate(order.created_at) }}</td>
-                  <td class="text-center">
-                    <button class="btn btn-sm btn-info me-1" @click="viewOrderDetails(order)" title="View Details">
-                      <i class="fas fa-eye me-1"></i> View
-                    </button>
-                    <button class="btn btn-sm btn-danger" @click="deleteOrder(order.id)" title="Delete Order">
-                      <i class="fas fa-trash"></i>
-                    </button>
+                  <td class="text-center text-nowrap">
+                    <div class="admin-action-btns">
+                      <button class="btn btn-sm btn-info text-white admin-action-btn" @click="viewOrderDetails(order)" title="View Details">
+                        <i class="fas fa-eye"></i><span>View</span>
+                      </button>
+                      <button class="btn btn-sm btn-danger admin-action-btn" @click="deleteOrder(order.id)" title="Delete Order">
+                        <i class="fas fa-trash"></i><span>Delete</span>
+                      </button>
+                    </div>
                   </td>
                 </tr>
 

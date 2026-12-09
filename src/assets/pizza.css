@@ -1085,3 +1085,26 @@ body {
   }
 }
 
+/* Uniform Admin Table Action Buttons (Edit / View / Delete) */
+.admin-action-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.admin-action-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 84px;
+  height: 32px;
+  padding: 0 10px !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  border-radius: 6px !important;
+  white-space: nowrap;
+}
+
+
